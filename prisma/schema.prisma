@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Login/system-access role. Deliberately separate from CommitteeRoleType
+// below — a Treasurer login doesn't require the person to currently hold
+// the elected Treasurer committee seat, and an elected committee member
+// doesn't automatically get a login.
+enum UserRole {
+  ADMIN
+  TREASURER
+  COMMITTEE
+}
+
+enum MembershipTier {
+  ASSOCIATE
+  AFFILIATE
+  HONORARY
+}
+
+enum MembershipStatus {
+  ACTIVE
+  LAPSED
+  PENDING
+}
+
+enum PaymentStatus {
+  PAID
+  DUE
+  OVERDUE
+}
+
+enum CommitteeRoleType {
+  PRESIDENT
+  VICE_PRESIDENT
+  SECRETARY
+  TREASURER
+  COMMITTEE_MEMBER
+  BOARD_ADVISOR
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         UserRole @default(ADMIN)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Member {
+  id        String            @id @default(cuid())
+  name      String
+  email     String?           @unique
+  phone     String?
+  address   String?
+  tier      MembershipTier    @default(ASSOCIATE)
+  status    MembershipStatus  @default(PENDING)
+  joinedAt  DateTime          @default(now())
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  payments       Payment[]
+  committeeRoles CommitteeRole[]
+}
+
+// One dues invoice/record for one member for one subscription year.
+model Payment {
+  id         String        @id @default(cuid())
+  memberId   String
+  member     Member        @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  periodYear Int
+  amount     Decimal       @db.Decimal(10, 2)
+  status     PaymentStatus @default(DUE)
+  method     String?
+  paidAt     DateTime?
+  notes      String?
+  createdAt  DateTime      @default(now())
+
+  @@unique([memberId, periodYear])
+}
+
+// One AGM-to-AGM committee term, e.g. the 48th AGM term.
+model CommitteeTerm {
+  id        String   @id @default(cuid())
+  agmNumber Int      @unique
+  startDate DateTime
+  endDate   DateTime?
+  notes     String?
+  createdAt DateTime @default(now())
+
+  roles CommitteeRole[]
+}
+
+// One elected/appointed seat within a term, held by one member.
+model CommitteeRole {
+  id       String            @id @default(cuid())
+  termId   String
+  term     CommitteeTerm     @relation(fields: [termId], references: [id], onDelete: Cascade)
+  memberId String
+  member   Member            @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  roleType CommitteeRoleType
+  createdAt DateTime         @default(now())
+
+  @@unique([termId, memberId, roleType])
+}
