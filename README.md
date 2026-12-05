@@ -3,16 +3,17 @@
 A membership & operations management system for **SLAAPS** — the Sri Lanka
 Association of Administrative & Professional Secretaries.
 
-## Scope
+## Modules
 
-- **Member directory** — membership tier, status (active/lapsed/pending), contact details.
-- **Dues ledger** — per-year subscription payments per member, outstanding/paid/overdue.
-- **Committee & Board tracking** — Executive Committee roles and Board of Advisors per
-  AGM term, with history across terms.
-- **Admin dashboard** — role-based access (Admin / Treasurer / Committee).
+- **Members** — directory, membership tier, status.
+- **Our Team** — current Executive Committee & Board of Advisors, President featured.
+- **Groups** — organize members into working groups.
+- **Projects & Tasks** — plan work, assign it to members, track status.
+- **Events** — AGM/Members' Day/CSR events, with projects and tasks organized under them.
+- **Accounts** — full double-entry ledger: chart of accounts, journal entries, trial balance.
 
-Out of scope for now: public website content, event ticketing, and online payment
-gateway integration (dues are recorded manually first; a gateway can be added later).
+Out of scope for now: public website content and payment gateway integration (dues
+and other transactions are recorded manually in the ledger).
 
 ## Tech stack
 
@@ -24,8 +25,8 @@ separate API layer, Tailwind CSS. Runs anywhere Docker runs.
 ```bash
 npm install
 cp .env.example .env.local   # fill in DATABASE_URL and AUTH_SECRET at least
-npx prisma migrate dev
-npm run prisma:seed           # creates the first Admin account
+npx prisma migrate deploy
+npm run prisma:seed           # creates the first Admin account + a starter chart of accounts
 npm run dev
 ```
 
@@ -40,5 +41,6 @@ The `app` container runs `prisma migrate deploy` on startup before starting the 
 
 ## Status
 
-**Phase 0** — repo scaffold, data model, and auth are in place. No member-facing
-features yet; that starts with Phase 1 (member directory CRUD).
+**Phase 0** — all modules above are in place with working CRUD and a real ledger.
+Not yet built: member self-service login, Excel import of the existing member list,
+and automated dues renewal (see `CLAUDE.md` and `.claude/skills/` for the design).

@@ -1,0 +1,84 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  SquaresFourIcon,
+  UsersIcon,
+  IdentificationCardIcon,
+  UsersThreeIcon,
+  KanbanIcon,
+  CalendarCheckIcon,
+  WalletIcon,
+  SignOutIcon,
+} from "@phosphor-icons/react/dist/ssr";
+import { logout } from "@/app/(app)/actions";
+import type { SessionPayload } from "@/lib/auth";
+
+const NAV = [
+  { href: "/dashboard", label: "Dashboard", icon: SquaresFourIcon },
+  { href: "/team", label: "Our Team", icon: IdentificationCardIcon },
+  { href: "/members", label: "Members", icon: UsersIcon },
+  { href: "/groups", label: "Groups", icon: UsersThreeIcon },
+  { href: "/projects", label: "Projects & Tasks", icon: KanbanIcon },
+  { href: "/events", label: "Events", icon: CalendarCheckIcon },
+  { href: "/accounts", label: "Accounts", icon: WalletIcon },
+] as const;
+
+export function Sidebar({ session }: { session: SessionPayload }) {
+  const pathname = usePathname();
+
+  return (
+    <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-slate-200 bg-white md:flex">
+      <div className="flex items-center gap-2 border-b border-slate-200 px-6 py-5">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
+          SL
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-slate-900">SLAPS</p>
+          <p className="text-xs text-slate-500">SLAAPS</p>
+        </div>
+      </div>
+
+      <nav className="flex-1 space-y-1 px-3 py-4">
+        {NAV.map((item) => {
+          const active = pathname === item.href || pathname.startsWith(item.href + "/");
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                active
+                  ? "bg-brand-50 text-brand-700"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              }`}
+            >
+              <Icon size={18} weight={active ? "fill" : "regular"} />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="border-t border-slate-200 p-3">
+        <div className="flex items-center justify-between rounded-lg px-3 py-2">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-slate-900">{session.name}</p>
+            <p className="truncate text-xs text-slate-500">{session.role}</p>
+          </div>
+          <form action={logout}>
+            <button
+              type="submit"
+              title="Sign out"
+              aria-label="Sign out"
+              className="rounded-md p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            >
+              <SignOutIcon size={18} />
+            </button>
+          </form>
+        </div>
+      </div>
+    </aside>
+  );
+}

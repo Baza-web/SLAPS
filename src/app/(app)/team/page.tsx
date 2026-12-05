@@ -1,0 +1,145 @@
+import Link from "next/link";
+import { db } from "@/lib/db";
+import { PageHeader, Card, Badge, Button, EmptyState } from "@/components/ui";
+import type { CommitteeRoleType } from "@prisma/client";
+
+const ROLE_LABEL: Record<CommitteeRoleType, string> = {
+  PRESIDENT: "President",
+  VICE_PRESIDENT: "Vice President",
+  SECRETARY: "Secretary",
+  TREASURER: "Treasurer",
+  COMMITTEE_MEMBER: "Committee Member",
+  BOARD_ADVISOR: "Board Advisor",
+};
+
+const ROLE_ORDER: CommitteeRoleType[] = [
+  "PRESIDENT",
+  "VICE_PRESIDENT",
+  "SECRETARY",
+  "TREASURER",
+  "COMMITTEE_MEMBER",
+];
+
+function Avatar({ name, photoUrl, size = 48 }: { name: string; photoUrl?: string | null; size?: number }) {
+  if (photoUrl) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return (
+      <img
+        src={photoUrl}
+        alt={name}
+        width={size}
+        height={size}
+        className="rounded-full object-cover"
+        style={{ width: size, height: size }}
+      />
+    );
+  }
+  const initials = name
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+  return (
+    <div
+      className="flex items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700"
+      style={{ width: size, height: size, fontSize: size / 2.5 }}
+    >
+      {initials}
+    </div>
+  );
+}
+
+export default async function TeamPage() {
+  const current =
+    (await db.committeeTerm.findFirst({
+      where: { endDate: null },
+      orderBy: { agmNumber: "desc" },
+      include: { roles: { include: { member: true } } },
+    })) ??
+    (await db.committeeTerm.findFirst({
+      orderBy: { agmNumber: "desc" },
+      include: { roles: { include: { member: true } } },
+    }));
+
+  return (
+    <div>
+      <PageHeader
+        title="Our Team"
+        description={current ? `AGM ${current.agmNumber} Executive Committee & Board of Advisors` : undefined}
+        action={
+          <Link href="/team/manage">
+            <Button variant="secondary">Manage roles</Button>
+          </Link>
+        }
+      />
+
+      {!current ? (
+        <EmptyState
+          title="No committee term yet"
+          description="Create an AGM term and assign roles to see the team here."
+        />
+      ) : (
+        <div className="space-y-8">
+          {current.roles.some((r) => r.roleType === "PRESIDENT") && (
+            <div>
+              {current.roles
+                .filter((r) => r.roleType === "PRESIDENT")
+                .map((r) => (
+                  <Card key={r.id} className="flex items-center gap-5 bg-gradient-to-br from-brand-50 to-white p-6">
+                    <Avatar name={r.member.name} photoUrl={r.member.photoUrl} size={72} />
+                    <div>
+                      <Badge tone="brand">President</Badge>
+                      <p className="mt-1 text-lg font-semibold text-slate-900">{r.member.name}</p>
+                      {r.member.jobTitle && (
+                        <p className="text-sm text-slate-500">{r.member.jobTitle}</p>
+                      )}
+                      {r.member.bio && <p className="mt-1 text-sm text-slate-600">{r.member.bio}</p>}
+                    </div>
+                  </Card>
+                ))}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {ROLE_ORDER.filter((rt) => rt !== "PRESIDENT")
+              .flatMap((rt) => current.roles.filter((r) => r.roleType === rt))
+              .map((r) => (
+                <Card key={r.id} className="flex items-center gap-4 p-5">
+                  <Avatar name={r.member.name} photoUrl={r.member.photoUrl} />
+                  <div className="min-w-0">
+                    <Badge>{ROLE_LABEL[r.roleType]}</Badge>
+                    <p className="mt-1 truncate font-medium text-slate-900">{r.member.name}</p>
+                    {r.member.jobTitle && (
+                      <p className="truncate text-xs text-slate-500">{r.member.jobTitle}</p>
+                    )}
+                  </div>
+                </Card>
+              ))}
+          </div>
+
+          {current.roles.some((r) => r.roleType === "BOARD_ADVISOR") && (
+            <div>
+              <h2 className="mb-3 text-sm font-semibold text-slate-900">Board of Advisors</h2>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {current.roles
+                  .filter((r) => r.roleType === "BOARD_ADVISOR")
+                  .map((r) => (
+                    <Card key={r.id} className="flex items-center gap-4 p-5">
+                      <Avatar name={r.member.name} photoUrl={r.member.photoUrl} />
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-slate-900">{r.member.name}</p>
+                        {r.member.jobTitle && (
+                          <p className="truncate text-xs text-slate-500">{r.member.jobTitle}</p>
+                        )}
+                      </div>
+                    </Card>
+                  ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

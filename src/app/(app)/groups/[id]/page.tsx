@@ -1,0 +1,78 @@
+import { notFound } from "next/navigation";
+import { db } from "@/lib/db";
+import { PageHeader, Card, Button, Field, inputClass, EmptyState } from "@/components/ui";
+import { addMemberToGroup, removeMemberFromGroup, deleteGroup } from "../actions";
+
+export default async function GroupDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+
+  const [group, allMembers] = await Promise.all([
+    db.group.findUnique({ where: { id }, include: { members: { orderBy: { name: "asc" } } } }),
+    db.member.findMany({ orderBy: { name: "asc" } }),
+  ]);
+
+  if (!group) notFound();
+
+  const memberIds = new Set(group.members.map((m) => m.id));
+  const available = allMembers.filter((m) => !memberIds.has(m.id));
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={group.name}
+        description={group.description ?? undefined}
+        action={
+          <form action={deleteGroup.bind(null, group.id)}>
+            <Button type="submit" variant="ghost">
+              Delete group
+            </Button>
+          </form>
+        }
+      />
+
+      <Card className="p-5">
+        <h2 className="text-sm font-semibold text-slate-900">Members ({group.members.length})</h2>
+        {group.members.length === 0 ? (
+          <EmptyState title="No members in this group yet" />
+        ) : (
+          <ul className="mt-3 divide-y divide-slate-100">
+            {group.members.map((m) => (
+              <li key={m.id} className="flex items-center justify-between py-2 text-sm">
+                <span className="text-slate-700">{m.name}</span>
+                <form action={removeMemberFromGroup.bind(null, group.id, m.id)}>
+                  <Button type="submit" variant="ghost">
+                    Remove
+                  </Button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {available.length > 0 && (
+          <form
+            action={addMemberToGroup.bind(null, group.id)}
+            className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4"
+          >
+            <Field label="Add member">
+              <select name="memberId" required className={inputClass}>
+                {available.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Button type="submit" variant="secondary">
+              Add to group
+            </Button>
+          </form>
+        )}
+      </Card>
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { logout } from "./actions";
+import { Sidebar } from "@/components/sidebar";
+import { MobileNav } from "@/components/mobile-nav";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
@@ -9,21 +10,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="min-h-screen">
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
-        <div>
-          <p className="font-semibold text-brand-700">SLAPS</p>
-          <p className="text-xs text-slate-500">
-            {session.name} · {session.role}
-          </p>
-        </div>
-        <form action={logout}>
-          <button className="text-sm text-slate-500 hover:text-slate-800" type="submit">
-            Sign out
-          </button>
-        </form>
-      </header>
-      <main className="px-6 py-8">{children}</main>
+    <div className="flex min-h-screen bg-slate-50">
+      <Sidebar session={session} />
+      <div className="flex-1 md:pl-64">
+        <MobileNav />
+        <main className="px-6 py-8">{children}</main>
+      </div>
     </div>
   );
 }
