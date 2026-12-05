@@ -85,3 +85,13 @@ export async function requireSuperAdmin(): Promise<SessionPayload> {
   if (session.role !== "SUPER_ADMIN") notFound();
   return session;
 }
+
+// For actions restricted to Admin and Super Admin both — e.g. editing the
+// Presidency history. Same rule as requireSuperAdmin(): call this, not
+// requireSession(), as the first line of any such action, and verify by
+// hitting it as a role that should be blocked (TREASURER/COMMITTEE).
+export async function requireAdmin(): Promise<SessionPayload> {
+  const session = await requireSession();
+  if (session.role !== "ADMIN" && session.role !== "SUPER_ADMIN") notFound();
+  return session;
+}

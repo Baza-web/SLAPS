@@ -7,6 +7,8 @@ Association of Administrative & Professional Secretaries.
 
 - **Members** — directory, membership tier, status.
 - **Our Team** — current Executive Committee & Board of Advisors, President featured.
+- **Presidency** — every President by AGM term, with automatic Immediate Past
+  President labeling; add/edit/delete restricted to Admin/Super Admin.
 - **Groups** — organize members into working groups.
 - **Projects & Tasks** — plan work, assign it to members, track status.
 - **Events** — AGM/Members' Day/CSR events, with projects and tasks organized under them.

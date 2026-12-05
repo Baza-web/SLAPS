@@ -12,6 +12,7 @@ import {
   WalletIcon,
   SignOutIcon,
   GlobeHemisphereWestIcon,
+  CrownIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { logout } from "@/app/(app)/actions";
 import type { SessionPayload } from "@/lib/auth";
@@ -19,6 +20,7 @@ import type { SessionPayload } from "@/lib/auth";
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: SquaresFourIcon },
   { href: "/team", label: "Our Team", icon: IdentificationCardIcon },
+  { href: "/presidency", label: "Presidency", icon: CrownIcon },
   { href: "/members", label: "Members", icon: UsersIcon },
   { href: "/groups", label: "Groups", icon: UsersThreeIcon },
   { href: "/projects", label: "Projects & Tasks", icon: KanbanIcon },

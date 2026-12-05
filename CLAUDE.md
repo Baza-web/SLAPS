@@ -104,6 +104,15 @@ git history if you need the original, scaffold-only version:
 - **Members** (`/members`) — directory CRUD.
 - **Our Team** (`/team`, `/team/manage`) — current AGM term's Executive Committee and
   Board of Advisors, President featured; term/role management.
+- **Presidency** (`/presidency`, `/presidency/[termId]`) — every President by AGM term,
+  read by everyone, add/edit/delete restricted to `ADMIN`/`SUPER_ADMIN` (`requireAdmin()`
+  in `src/lib/auth.ts`, verified directly as `TREASURER`/`COMMITTEE` too, not inferred
+  from the sidebar). Recording a new president auto-closes whichever term is currently
+  open, which is what demotes the outgoing president to "Immediate Past President" —
+  there's no separate flag to keep in sync, it's read straight off
+  `CommitteeTerm.endDate`. Reuses the existing `CommitteeTerm`/`CommitteeRole` model
+  (role `PRESIDENT`) rather than a parallel one. Clicking a president opens their
+  `/members/[id]` profile.
 - **Groups** (`/groups`) — organize members into working groups/sub-committees.
 - **Projects & Tasks** (`/projects`, `/tasks`) — projects with tasks, assignment to a
   member, status/priority. A task can belong to a project, an event, or neither.
