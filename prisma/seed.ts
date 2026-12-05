@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import type { UserRole } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { seedHierarchyDefaults } from "../src/lib/hierarchy";
 
 const db = new PrismaClient();
 
@@ -10,9 +11,11 @@ const db = new PrismaClient();
 // real person's password here. If the env var is unset (local/dev), a
 // random one is generated and printed once so the account still works,
 // but it's never the same value twice and never committed anywhere.
+// Azra and Basith both own the platform — both are Super Admin / Platform
+// Admin, able to onboard other ASA sister associations as new tenants.
 const FOUNDERS: { email: string; name: string; role: UserRole; passwordEnv: string }[] = [
   { email: "azra@slaps.com", name: "Azra", role: "SUPER_ADMIN", passwordEnv: "AZRA_PASSWORD" },
-  { email: "basith@slaps.com", name: "Basith", role: "ADMIN", passwordEnv: "BASITH_PASSWORD" },
+  { email: "basith@slaps.com", name: "Basith", role: "SUPER_ADMIN", passwordEnv: "BASITH_PASSWORD" },
   { email: "nimmi@slaps.com", name: "Nimmi", role: "COMMITTEE", passwordEnv: "NIMMI_PASSWORD" },
 ];
 
@@ -39,6 +42,7 @@ const CHART_OF_ACCOUNTS = [
 async function seedOrganization() {
   const slug = process.env.ORG_SLUG ?? "slaaps";
   const name = process.env.ORG_NAME ?? "SLAAPS";
+  const country = process.env.ORG_COUNTRY ?? (slug === "slaaps" ? "Sri Lanka" : undefined);
 
   const existing = await db.organization.findUnique({ where: { slug } });
   if (existing) {
@@ -46,7 +50,8 @@ async function seedOrganization() {
     return existing;
   }
 
-  const org = await db.organization.create({ data: { slug, name } });
+  const org = await db.organization.create({ data: { slug, name, country } });
+  await seedHierarchyDefaults(db, org.id);
   console.log(`Created organization: ${name} (${slug})`);
   return org;
 }
@@ -115,11 +120,17 @@ async function seedFounders(organizationId: string) {
     where: { organizationId, email: "azra@slaps.com" },
   });
   if (!azraMember) {
+    const honoraryTier = await db.membershipTierDefinition.findFirst({
+      where: { organizationId, name: "Honorary" },
+    });
+    if (!honoraryTier) {
+      throw new Error("Honorary membership tier not found — run seedHierarchyDefaults first.");
+    }
     await db.member.create({
       data: {
         name: "Azra",
         email: "azra@slaps.com",
-        tier: "HONORARY",
+        tierId: honoraryTier.id,
         status: "ACTIVE",
         organizationId,
       },

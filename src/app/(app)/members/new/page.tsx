@@ -1,4 +1,6 @@
 import { PageHeader } from "@/components/ui";
+import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { MemberForm } from "../member-form";
 import { createMember } from "../actions";
 
@@ -12,6 +14,11 @@ export default async function NewMemberPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
+  const session = await requireSession();
+  const tiers = await db.membershipTierDefinition.findMany({
+    where: { organizationId: session.organizationId },
+    orderBy: { rank: "asc" },
+  });
 
   return (
     <div>
@@ -21,7 +28,7 @@ export default async function NewMemberPage({
           {ERROR_MESSAGE[error] ?? "Could not create this member."}
         </p>
       )}
-      <MemberForm action={createMember} submitLabel="Create member" />
+      <MemberForm action={createMember} submitLabel="Create member" tiers={tiers} />
     </div>
   );
 }

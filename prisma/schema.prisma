@@ -26,25 +26,10 @@ enum UserRole {
   COMMITTEE
 }
 
-enum MembershipTier {
-  ASSOCIATE
-  AFFILIATE
-  HONORARY
-}
-
 enum MembershipStatus {
   ACTIVE
   LAPSED
   PENDING
-}
-
-enum CommitteeRoleType {
-  PRESIDENT
-  VICE_PRESIDENT
-  SECRETARY
-  TREASURER
-  COMMITTEE_MEMBER
-  BOARD_ADVISOR
 }
 
 enum ProjectStatus {
@@ -102,6 +87,7 @@ model Organization {
   id        String   @id @default(cuid())
   name      String
   slug      String   @unique
+  country   String? // e.g. "Sri Lanka", "Malaysia" — which ASA sister association this tenant is
   createdAt DateTime @default(now())
 
   users              User[]
@@ -118,6 +104,8 @@ model Organization {
   branches           Branch[]
   meetings           Meeting[]
   attendanceCheckIns AttendanceCheckIn[]
+  roleDefinitions    RoleDefinition[]
+  membershipTiers    MembershipTierDefinition[]
 }
 
 model User {
@@ -137,7 +125,7 @@ model User {
 }
 
 model Member {
-  id             String           @id @default(cuid())
+  id             String                   @id @default(cuid())
   name           String
   email          String?
   phone          String?
@@ -145,13 +133,14 @@ model Member {
   jobTitle       String? // their day-job / workplace — relevant for a secretaries' association
   photoUrl       String?
   bio            String?
-  tier           MembershipTier   @default(ASSOCIATE)
-  status         MembershipStatus @default(PENDING)
-  joinedAt       DateTime         @default(now())
+  tierId         String
+  tier           MembershipTierDefinition @relation(fields: [tierId], references: [id])
+  status         MembershipStatus         @default(PENDING)
+  joinedAt       DateTime                 @default(now())
   organizationId String
-  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
 
   committeeRoles     CommitteeRole[]
   groups             Group[]             @relation("GroupMembers")
@@ -185,17 +174,58 @@ model CommitteeTerm {
 // (both already scoped) — kept directly on the row anyway so every model is
 // scopable without a join, per the one rule this schema follows throughout.
 model CommitteeRole {
-  id             String            @id @default(cuid())
-  termId         String
-  term           CommitteeTerm     @relation(fields: [termId], references: [id], onDelete: Cascade)
-  memberId       String
-  member         Member            @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  roleType       CommitteeRoleType
-  organizationId String
-  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  createdAt      DateTime          @default(now())
+  id               String         @id @default(cuid())
+  termId           String
+  term             CommitteeTerm  @relation(fields: [termId], references: [id], onDelete: Cascade)
+  memberId         String
+  member           Member         @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  roleDefinitionId String
+  roleDefinition   RoleDefinition @relation(fields: [roleDefinitionId], references: [id])
+  organizationId   String
+  organization     Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
 
-  @@unique([termId, memberId, roleType])
+  @@unique([termId, memberId, roleDefinitionId])
+  @@index([organizationId])
+}
+
+// A tenant's own ordered list of committee seats — "President", "Vice
+// President", etc. by default, but fully editable per organization (CLAUDE.md:
+// don't hardcode SLAAPS's terminology for other ASA sister associations).
+// isPresident marks exactly one role as "this is our President" so the
+// Presidency tab and Our Team's featured-president card work regardless of
+// what a tenant calls that role. isBoard marks a role as belonging in the
+// separate Board of Advisors section on Our Team.
+model RoleDefinition {
+  id             String       @id @default(cuid())
+  name           String
+  rank           Int          @default(0)
+  isPresident    Boolean      @default(false)
+  isBoard        Boolean      @default(false)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  committeeRoles CommitteeRole[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+// A tenant's own ordered list of membership categories — "Associate",
+// "Affiliate", "Honorary" by default, but editable, and a tenant can add its
+// own ("New Member", "Lifetime Member", ...) or retire ones it doesn't use.
+model MembershipTierDefinition {
+  id             String       @id @default(cuid())
+  name           String
+  rank           Int          @default(0)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  members Member[]
+
+  @@unique([organizationId, name])
   @@index([organizationId])
 }
 

@@ -6,12 +6,22 @@ import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { str, req } from "@/lib/form";
 import { isUniqueConstraintError } from "@/lib/db-errors";
-import type { MembershipTier, MembershipStatus } from "@prisma/client";
+import type { MembershipStatus } from "@prisma/client";
+
+async function resolveTierId(organizationId: string, formData: FormData): Promise<string> {
+  const tierId = req(formData.get("tierId"));
+  const tier = await db.membershipTierDefinition.findFirst({
+    where: { id: tierId, organizationId },
+  });
+  if (!tier) throw new Error("Invalid membership tier for this organization.");
+  return tier.id;
+}
 
 export async function createMember(formData: FormData) {
   const session = await requireSession();
   const name = req(formData.get("name"));
   if (!name) redirect("/members/new?error=1");
+  const tierId = await resolveTierId(session.organizationId, formData);
 
   let memberId: string;
   try {
@@ -24,7 +34,7 @@ export async function createMember(formData: FormData) {
         jobTitle: str(formData.get("jobTitle")),
         photoUrl: str(formData.get("photoUrl")),
         bio: str(formData.get("bio")),
-        tier: (formData.get("tier") as MembershipTier) || "ASSOCIATE",
+        tierId,
         status: (formData.get("status") as MembershipStatus) || "PENDING",
         organizationId: session.organizationId,
       },
@@ -43,6 +53,7 @@ export async function updateMember(id: string, formData: FormData) {
   const session = await requireSession();
   const name = req(formData.get("name"));
   if (!name) redirect(`/members/${id}?error=1`);
+  const tierId = await resolveTierId(session.organizationId, formData);
 
   try {
     const { count } = await db.member.updateMany({
@@ -55,7 +66,7 @@ export async function updateMember(id: string, formData: FormData) {
         jobTitle: str(formData.get("jobTitle")),
         photoUrl: str(formData.get("photoUrl")),
         bio: str(formData.get("bio")),
-        tier: (formData.get("tier") as MembershipTier) || "ASSOCIATE",
+        tierId,
         status: (formData.get("status") as MembershipStatus) || "PENDING",
       },
     });

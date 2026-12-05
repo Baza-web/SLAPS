@@ -6,7 +6,6 @@ import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { req, date, str } from "@/lib/form";
 import { isUniqueConstraintError } from "@/lib/db-errors";
-import type { CommitteeRoleType } from "@prisma/client";
 
 export async function createTerm(formData: FormData) {
   const session = await requireSession();
@@ -49,19 +48,22 @@ export async function assignRole(formData: FormData) {
   const session = await requireSession();
   const termId = req(formData.get("termId"));
   const memberId = req(formData.get("memberId"));
-  const roleType = formData.get("roleType") as CommitteeRoleType;
-  if (!termId || !memberId || !roleType) redirect("/team/manage?error=1");
+  const roleDefinitionId = req(formData.get("roleDefinitionId"));
+  if (!termId || !memberId || !roleDefinitionId) redirect("/team/manage?error=1");
 
-  const [term, member] = await Promise.all([
+  const [term, member, roleDefinition] = await Promise.all([
     db.committeeTerm.findFirst({ where: { id: termId, organizationId: session.organizationId } }),
     db.member.findFirst({ where: { id: memberId, organizationId: session.organizationId } }),
+    db.roleDefinition.findFirst({
+      where: { id: roleDefinitionId, organizationId: session.organizationId },
+    }),
   ]);
-  if (!term || !member) notFound();
+  if (!term || !member || !roleDefinition) notFound();
 
   await db.committeeRole.upsert({
-    where: { termId_memberId_roleType: { termId, memberId, roleType } },
+    where: { termId_memberId_roleDefinitionId: { termId, memberId, roleDefinitionId } },
     update: {},
-    create: { termId, memberId, roleType, organizationId: session.organizationId },
+    create: { termId, memberId, roleDefinitionId, organizationId: session.organizationId },
   });
 
   revalidatePath("/team");

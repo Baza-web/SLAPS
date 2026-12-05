@@ -10,13 +10,22 @@ export default async function ManageTeamPage({
 }) {
   const { error } = await searchParams;
   const session = await requireSession();
-  const [terms, members] = await Promise.all([
+  const [terms, members, roleDefinitions] = await Promise.all([
     db.committeeTerm.findMany({
       where: { organizationId: session.organizationId },
       orderBy: { agmNumber: "desc" },
-      include: { roles: { include: { member: true } } },
+      include: {
+        roles: {
+          include: { member: true, roleDefinition: true },
+          orderBy: { roleDefinition: { rank: "asc" } },
+        },
+      },
     }),
     db.member.findMany({ where: { organizationId: session.organizationId }, orderBy: { name: "asc" } }),
+    db.roleDefinition.findMany({
+      where: { organizationId: session.organizationId },
+      orderBy: { rank: "asc" },
+    }),
   ]);
 
   return (
@@ -71,7 +80,7 @@ export default async function ManageTeamPage({
             {term.roles.map((r) => (
               <li key={r.id} className="flex items-center justify-between text-sm">
                 <span>
-                  <Badge>{r.roleType.replace(/_/g, " ")}</Badge>{" "}
+                  <Badge>{r.roleDefinition.name}</Badge>{" "}
                   <span className="text-slate-700">{r.member.name}</span>
                 </span>
                 <form action={removeRole.bind(null, r.id)}>
@@ -95,13 +104,12 @@ export default async function ManageTeamPage({
               </select>
             </Field>
             <Field label="Role">
-              <select name="roleType" required className={inputClass}>
-                <option value="PRESIDENT">President</option>
-                <option value="VICE_PRESIDENT">Vice President</option>
-                <option value="SECRETARY">Secretary</option>
-                <option value="TREASURER">Treasurer</option>
-                <option value="COMMITTEE_MEMBER">Committee Member</option>
-                <option value="BOARD_ADVISOR">Board Advisor</option>
+              <select name="roleDefinitionId" required className={inputClass}>
+                {roleDefinitions.map((rd) => (
+                  <option key={rd.id} value={rd.id}>
+                    {rd.name}
+                  </option>
+                ))}
               </select>
             </Field>
             <Button type="submit" variant="secondary">

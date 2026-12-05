@@ -2,24 +2,6 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, EmptyState } from "@/components/ui";
-import type { CommitteeRoleType } from "@prisma/client";
-
-const ROLE_LABEL: Record<CommitteeRoleType, string> = {
-  PRESIDENT: "President",
-  VICE_PRESIDENT: "Vice President",
-  SECRETARY: "Secretary",
-  TREASURER: "Treasurer",
-  COMMITTEE_MEMBER: "Committee Member",
-  BOARD_ADVISOR: "Board Advisor",
-};
-
-const ROLE_ORDER: CommitteeRoleType[] = [
-  "PRESIDENT",
-  "VICE_PRESIDENT",
-  "SECRETARY",
-  "TREASURER",
-  "COMMITTEE_MEMBER",
-];
 
 function Avatar({ name, photoUrl, size = 48 }: { name: string; photoUrl?: string | null; size?: number }) {
   if (photoUrl) {
@@ -57,12 +39,22 @@ export default async function TeamPage() {
     (await db.committeeTerm.findFirst({
       where: { endDate: null, organizationId: session.organizationId },
       orderBy: { agmNumber: "desc" },
-      include: { roles: { include: { member: true } } },
+      include: {
+        roles: {
+          include: { member: true, roleDefinition: true },
+          orderBy: { roleDefinition: { rank: "asc" } },
+        },
+      },
     })) ??
     (await db.committeeTerm.findFirst({
       where: { organizationId: session.organizationId },
       orderBy: { agmNumber: "desc" },
-      include: { roles: { include: { member: true } } },
+      include: {
+        roles: {
+          include: { member: true, roleDefinition: true },
+          orderBy: { roleDefinition: { rank: "asc" } },
+        },
+      },
     }));
 
   return (
@@ -84,15 +76,15 @@ export default async function TeamPage() {
         />
       ) : (
         <div className="space-y-8">
-          {current.roles.some((r) => r.roleType === "PRESIDENT") && (
+          {current.roles.some((r) => r.roleDefinition.isPresident) && (
             <div>
               {current.roles
-                .filter((r) => r.roleType === "PRESIDENT")
+                .filter((r) => r.roleDefinition.isPresident)
                 .map((r) => (
                   <Card key={r.id} className="flex items-center gap-5 bg-gradient-to-br from-brand-50 to-white p-6">
                     <Avatar name={r.member.name} photoUrl={r.member.photoUrl} size={72} />
                     <div>
-                      <Badge tone="brand">President</Badge>
+                      <Badge tone="brand">{r.roleDefinition.name}</Badge>
                       <p className="mt-1 text-lg font-semibold text-slate-900">{r.member.name}</p>
                       {r.member.jobTitle && (
                         <p className="text-sm text-slate-500">{r.member.jobTitle}</p>
@@ -105,13 +97,13 @@ export default async function TeamPage() {
           )}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {ROLE_ORDER.filter((rt) => rt !== "PRESIDENT")
-              .flatMap((rt) => current.roles.filter((r) => r.roleType === rt))
+            {current.roles
+              .filter((r) => !r.roleDefinition.isPresident && !r.roleDefinition.isBoard)
               .map((r) => (
                 <Card key={r.id} className="flex items-center gap-4 p-5">
                   <Avatar name={r.member.name} photoUrl={r.member.photoUrl} />
                   <div className="min-w-0">
-                    <Badge>{ROLE_LABEL[r.roleType]}</Badge>
+                    <Badge>{r.roleDefinition.name}</Badge>
                     <p className="mt-1 truncate font-medium text-slate-900">{r.member.name}</p>
                     {r.member.jobTitle && (
                       <p className="truncate text-xs text-slate-500">{r.member.jobTitle}</p>
@@ -121,12 +113,12 @@ export default async function TeamPage() {
               ))}
           </div>
 
-          {current.roles.some((r) => r.roleType === "BOARD_ADVISOR") && (
+          {current.roles.some((r) => r.roleDefinition.isBoard) && (
             <div>
               <h2 className="mb-3 text-sm font-semibold text-slate-900">Board of Advisors</h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {current.roles
-                  .filter((r) => r.roleType === "BOARD_ADVISOR")
+                  .filter((r) => r.roleDefinition.isBoard)
                   .map((r) => (
                     <Card key={r.id} className="flex items-center gap-4 p-5">
                       <Avatar name={r.member.name} photoUrl={r.member.photoUrl} />

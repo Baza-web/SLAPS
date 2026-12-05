@@ -9,6 +9,7 @@ export default async function MembersPage() {
   const session = await requireSession();
   const members = await db.member.findMany({
     where: { organizationId: session.organizationId },
+    include: { tier: true },
     orderBy: { name: "asc" },
   });
 
@@ -52,7 +53,7 @@ export default async function MembersPage() {
                   </td>
                   <td className="px-4 py-3 text-slate-600">{m.jobTitle ?? "—"}</td>
                   <td className="px-4 py-3">
-                    <Badge tone="brand">{m.tier}</Badge>
+                    <Badge tone="brand">{m.tier.name}</Badge>
                   </td>
                   <td className="px-4 py-3">
                     <Badge tone={STATUS_TONE[m.status]}>{m.status}</Badge>

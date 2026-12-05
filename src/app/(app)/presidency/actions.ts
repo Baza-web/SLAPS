@@ -7,6 +7,14 @@ import { requireAdmin } from "@/lib/auth";
 import { req, str, date } from "@/lib/form";
 import { isUniqueConstraintError } from "@/lib/db-errors";
 
+async function resolvePresidentRoleId(organizationId: string): Promise<string> {
+  const presidentRole = await db.roleDefinition.findFirst({
+    where: { organizationId, isPresident: true },
+  });
+  if (!presidentRole) notFound();
+  return presidentRole.id;
+}
+
 // Starting a new president's term closes whichever AGM term is currently
 // open (if any) as of the new term's start date — that's what automatically
 // turns the outgoing president into the Immediate Past President everywhere
@@ -24,6 +32,7 @@ export async function addPresident(formData: FormData) {
 
   const member = await db.member.findFirst({ where: { id: memberId, organizationId: session.organizationId } });
   if (!member) notFound();
+  const roleDefinitionId = await resolvePresidentRoleId(session.organizationId);
 
   try {
     await db.$transaction(async (tx) => {
@@ -37,7 +46,7 @@ export async function addPresident(formData: FormData) {
       });
 
       await tx.committeeRole.create({
-        data: { termId: term.id, memberId, roleType: "PRESIDENT", organizationId: session.organizationId },
+        data: { termId: term.id, memberId, roleDefinitionId, organizationId: session.organizationId },
       });
     });
   } catch (e) {
@@ -53,9 +62,11 @@ export async function addPresident(formData: FormData) {
 export async function updatePresident(termId: string, formData: FormData) {
   const session = await requireAdmin();
 
+  const roleDefinitionId = await resolvePresidentRoleId(session.organizationId);
+
   const term = await db.committeeTerm.findFirst({
     where: { id: termId, organizationId: session.organizationId },
-    include: { roles: { where: { roleType: "PRESIDENT" } } },
+    include: { roles: { where: { roleDefinitionId } } },
   });
   if (!term) notFound();
 
@@ -80,11 +91,11 @@ export async function updatePresident(termId: string, formData: FormData) {
       if (currentRole && currentRole.memberId !== memberId) {
         await tx.committeeRole.delete({ where: { id: currentRole.id } });
         await tx.committeeRole.create({
-          data: { termId, memberId, roleType: "PRESIDENT", organizationId: session.organizationId },
+          data: { termId, memberId, roleDefinitionId, organizationId: session.organizationId },
         });
       } else if (!currentRole) {
         await tx.committeeRole.create({
-          data: { termId, memberId, roleType: "PRESIDENT", organizationId: session.organizationId },
+          data: { termId, memberId, roleDefinitionId, organizationId: session.organizationId },
         });
       }
     });
@@ -101,8 +112,9 @@ export async function updatePresident(termId: string, formData: FormData) {
 
 export async function deletePresident(termId: string) {
   const session = await requireAdmin();
+  const roleDefinitionId = await resolvePresidentRoleId(session.organizationId);
   await db.committeeRole.deleteMany({
-    where: { termId, roleType: "PRESIDENT", organizationId: session.organizationId },
+    where: { termId, roleDefinitionId, organizationId: session.organizationId },
   });
   revalidatePath("/presidency");
   revalidatePath("/team");

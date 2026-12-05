@@ -23,7 +23,7 @@ export default async function EditPresidentPage({
 
   const term = await db.committeeTerm.findFirst({
     where: { id: termId, organizationId: session.organizationId },
-    include: { roles: { where: { roleType: "PRESIDENT" }, include: { member: true } } },
+    include: { roles: { where: { roleDefinition: { isPresident: true } }, include: { member: true } } },
   });
   if (!term) notFound();
 

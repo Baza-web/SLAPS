@@ -14,6 +14,7 @@ import {
   GlobeHemisphereWestIcon,
   CrownIcon,
   MapPinLineIcon,
+  SlidersHorizontalIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { logout } from "@/app/(app)/actions";
 import type { SessionPayload } from "@/lib/auth";
@@ -30,13 +31,22 @@ const NAV = [
   { href: "/accounts", label: "Accounts", icon: WalletIcon },
 ] as const;
 
+const ADMIN_NAV = [
+  { href: "/hierarchy", label: "Hierarchy", icon: SlidersHorizontalIcon },
+] as const;
+
 const SUPER_ADMIN_NAV = [
   { href: "/platform", label: "Platform", icon: GlobeHemisphereWestIcon },
 ] as const;
 
 export function Sidebar({ session }: { session: SessionPayload }) {
   const pathname = usePathname();
-  const nav = session.role === "SUPER_ADMIN" ? [...NAV, ...SUPER_ADMIN_NAV] : NAV;
+  const isAdmin = session.role === "ADMIN" || session.role === "SUPER_ADMIN";
+  const nav = [
+    ...NAV,
+    ...(isAdmin ? ADMIN_NAV : []),
+    ...(session.role === "SUPER_ADMIN" ? SUPER_ADMIN_NAV : []),
+  ];
 
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-slate-200 bg-white md:flex">

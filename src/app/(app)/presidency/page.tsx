@@ -40,7 +40,7 @@ export default async function PresidencyPage({
 
   const [presidencies, members] = await Promise.all([
     db.committeeRole.findMany({
-      where: { organizationId: session.organizationId, roleType: "PRESIDENT" },
+      where: { organizationId: session.organizationId, roleDefinition: { isPresident: true } },
       include: { term: true, member: true },
       orderBy: { term: { startDate: "desc" } },
     }),

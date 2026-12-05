@@ -16,6 +16,9 @@ Association of Administrative & Professional Secretaries.
   balance, Statement of Financial Position (Balance Sheet), and Income & Expenditure Statement.
 - **Attendance** — geofenced meeting check-in for activity monitoring (not payroll); Admin
   sets up venues and meetings, anyone logged in can check a member in.
+- **Hierarchy** — each association's committee-role list and membership-tier list are
+  editable, not fixed: rename, reorder, add, or remove them (e.g. add a "Lifetime
+  Member" tier), Admin/Super Admin only.
 
 Out of scope for now: public website content and payment gateway integration (dues
 and other transactions are recorded manually in the ledger).
@@ -29,7 +32,7 @@ that's SLAAPS alone, but a second country's association can be onboarded later a
 new, fully isolated organization, not a shared one. There's no tenant-switcher UI or
 signup flow (that's a real feature to build only when there's an actual second
 customer) — onboarding one today is running the seed script with
-`ORG_SLUG`/`ORG_NAME`/`SEED_ADMIN_*` set to its values. See `CLAUDE.md` for the
+`ORG_SLUG`/`ORG_NAME`/`ORG_COUNTRY`/`SEED_ADMIN_*` set to its values. See `CLAUDE.md` for the
 scoping rules every new query/route must follow.
 
 ## Tech stack

@@ -43,10 +43,13 @@ export default async function PlatformPage({
         </p>
         <form action={createOrganization} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Association name">
-            <input name="orgName" placeholder="e.g. PAAS Philippines" required className={inputClass} />
+            <input name="orgName" placeholder="e.g. SLAPS Malaysia" required className={inputClass} />
           </Field>
           <Field label="Slug">
-            <input name="orgSlug" placeholder="e.g. paas-philippines" required className={inputClass} />
+            <input name="orgSlug" placeholder="e.g. slaps-malaysia" required className={inputClass} />
+          </Field>
+          <Field label="Country">
+            <input name="country" placeholder="e.g. Malaysia" className={inputClass} />
           </Field>
           <Field label="First admin — name">
             <input name="adminName" required className={inputClass} />
@@ -74,6 +77,7 @@ export default async function PlatformPage({
             <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
                 <th className="px-5 py-2">Name</th>
+                <th className="px-5 py-2">Country</th>
                 <th className="px-5 py-2">Slug</th>
                 <th className="px-5 py-2">Users</th>
                 <th className="px-5 py-2">Members</th>
@@ -84,6 +88,7 @@ export default async function PlatformPage({
               {organizations.map((org) => (
                 <tr key={org.id}>
                   <td className="px-5 py-2 font-medium text-slate-900">{org.name}</td>
+                  <td className="px-5 py-2 text-slate-600">{org.country ?? "—"}</td>
                   <td className="px-5 py-2">
                     <Badge tone="slate">{org.slug}</Badge>
                   </td>

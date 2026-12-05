@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireSuperAdmin, hashPassword } from "@/lib/auth";
-import { req } from "@/lib/form";
+import { req, str } from "@/lib/form";
 import { isUniqueConstraintError } from "@/lib/db-errors";
+import { seedHierarchyDefaults } from "@/lib/hierarchy";
 
 // This is the one place in the app allowed to create an Organization and a
 // User outside the caller's own organizationId — see requireSuperAdmin()
@@ -16,6 +17,7 @@ export async function createOrganization(formData: FormData) {
 
   const orgName = req(formData.get("orgName"));
   const orgSlug = req(formData.get("orgSlug")).toLowerCase().replace(/[^a-z0-9-]/g, "-");
+  const country = str(formData.get("country"));
   const adminName = req(formData.get("adminName"));
   const adminEmail = req(formData.get("adminEmail")).toLowerCase();
   const adminPassword = req(formData.get("adminPassword"));
@@ -29,7 +31,8 @@ export async function createOrganization(formData: FormData) {
 
   try {
     await db.$transaction(async (tx) => {
-      const org = await tx.organization.create({ data: { name: orgName, slug: orgSlug } });
+      const org = await tx.organization.create({ data: { name: orgName, slug: orgSlug, country } });
+      await seedHierarchyDefaults(tx, org.id);
       await tx.user.create({
         data: {
           email: adminEmail,

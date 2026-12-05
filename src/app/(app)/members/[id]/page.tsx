@@ -16,14 +16,23 @@ export default async function MemberDetailPage({
   const { error } = await searchParams;
   const session = await requireSession();
 
-  const member = await db.member.findFirst({
-    where: { id, organizationId: session.organizationId },
-    include: {
-      committeeRoles: { include: { term: true }, orderBy: { term: { agmNumber: "desc" } } },
-      groups: true,
-      assignedTasks: { orderBy: { createdAt: "desc" }, take: 10 },
-    },
-  });
+  const [member, tiers] = await Promise.all([
+    db.member.findFirst({
+      where: { id, organizationId: session.organizationId },
+      include: {
+        committeeRoles: {
+          include: { term: true, roleDefinition: true },
+          orderBy: { term: { agmNumber: "desc" } },
+        },
+        groups: true,
+        assignedTasks: { orderBy: { createdAt: "desc" }, take: 10 },
+      },
+    }),
+    db.membershipTierDefinition.findMany({
+      where: { organizationId: session.organizationId },
+      orderBy: { rank: "asc" },
+    }),
+  ]);
 
   if (!member) notFound();
 
@@ -49,6 +58,7 @@ export default async function MemberDetailPage({
 
       <MemberForm
         member={member}
+        tiers={tiers}
         action={updateMember.bind(null, member.id)}
         submitLabel="Save changes"
       />
@@ -62,7 +72,7 @@ export default async function MemberDetailPage({
             <ul className="mt-3 space-y-2">
               {member.committeeRoles.map((r) => (
                 <li key={r.id} className="flex items-center justify-between text-sm">
-                  <span className="text-slate-700">{r.roleType.replace(/_/g, " ")}</span>
+                  <span className="text-slate-700">{r.roleDefinition.name}</span>
                   <Badge>AGM {r.term.agmNumber}</Badge>
                 </li>
               ))}

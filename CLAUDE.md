@@ -65,7 +65,7 @@ scope, no middleware doing this automatically. When adding a new model or route:
   Everything else (`Member.email`, `Group.name`, `Account.code`,
   `CommitteeTerm.agmNumber`) is unique **per organization**, not globally.
 - There is deliberately no tenant-switcher UI, signup flow, or billing yet — onboarding
-  a second association is a seed-script run (`ORG_SLUG`/`ORG_NAME`/`SEED_ADMIN_*` env
+  a second association is a seed-script run (`ORG_SLUG`/`ORG_NAME`/`ORG_COUNTRY`/`SEED_ADMIN_*` env
   vars, see `prisma/seed.ts`), not a product feature. Build that UI only when there's
   an actual second customer, not speculatively.
 - Before trusting any of the above, verify it directly: log in as one org's admin and
@@ -111,8 +111,8 @@ git history if you need the original, scaffold-only version:
   open, which is what demotes the outgoing president to "Immediate Past President" —
   there's no separate flag to keep in sync, it's read straight off
   `CommitteeTerm.endDate`. Reuses the existing `CommitteeTerm`/`CommitteeRole` model
-  (role `PRESIDENT`) rather than a parallel one. Clicking a president opens their
-  `/members/[id]` profile.
+  (the org's `RoleDefinition` row with `isPresident: true` — see Hierarchy below) rather
+  than a parallel one. Clicking a president opens their `/members/[id]` profile.
 - **Groups** (`/groups`) — organize members into working groups/sub-committees.
 - **Projects & Tasks** (`/projects`, `/tasks`) — projects with tasks, assignment to a
   member, status/priority. A task can belong to a project, an event, or neither.
@@ -142,6 +142,25 @@ git history if you need the original, scaffold-only version:
   client never gets to assert "I'm in range" on its own. `AttendanceCheckIn` has a
   `@@unique([meetingId, memberId])` so the UI simply drops an already-checked-in member
   from the picker rather than erroring.
+
+- **Hierarchy** (`/hierarchy`) — every org's committee-role list (President, Vice
+  President, Secretary, Treasurer, Committee Member, Board Advisor) and membership-tier
+  list (Associate, Affiliate, Honorary) are **not** fixed enums — they're per-org rows
+  (`RoleDefinition`, `MembershipTierDefinition` in `prisma/schema.prisma`) an
+  `ADMIN`/`SUPER_ADMIN` can rename, reorder (`rank`), add to, or delete from this page
+  (`requireAdmin()`, same rule as Presidency — verified directly as `COMMITTEE` too).
+  `RoleDefinition.isPresident`/`isBoard` are the two boolean flags system logic actually
+  keys off of (Presidency's "who's president" lookup, Our Team's featured-president card
+  and Board of Advisors section) instead of a hardcoded role name — so a tenant can
+  rename "President" to anything and those features keep working. Creating/renaming a
+  role with `isPresident` checked unmarks it on every other role in that org — there must
+  be exactly one. A role/tier in use (has `CommitteeRole`/`Member` rows pointing at it)
+  can't be deleted — same pattern as Accounts guarding against deleting an account with
+  postings. Every new org (via the seed script or `/platform`'s `createOrganization`)
+  gets the same six default roles and three default tiers seeded by
+  `seedHierarchyDefaults()` in `src/lib/hierarchy.ts` — a tenant can treat those as a
+  demo to edit immediately (e.g. rename "Committee Member" to "New Member" or add a
+  "Lifetime Member" tier), not as fixed system values.
 
 Explicitly deprioritized: payment gateway integration (dues/expenses are recorded
 manually in the ledger). Still future work, not yet built: member self-service login,

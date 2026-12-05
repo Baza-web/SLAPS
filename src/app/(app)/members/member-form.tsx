@@ -1,12 +1,14 @@
 import { Card, Field, Button, inputClass } from "@/components/ui";
-import type { Member } from "@prisma/client";
+import type { Member, MembershipTierDefinition } from "@prisma/client";
 
 export function MemberForm({
   member,
+  tiers,
   action,
   submitLabel,
 }: {
   member?: Member;
+  tiers: MembershipTierDefinition[];
   action: (formData: FormData) => void;
   submitLabel: string;
 }) {
@@ -41,10 +43,12 @@ export function MemberForm({
             <input name="phone" defaultValue={member?.phone ?? ""} className={inputClass} />
           </Field>
           <Field label="Membership tier">
-            <select name="tier" defaultValue={member?.tier ?? "ASSOCIATE"} className={inputClass}>
-              <option value="ASSOCIATE">Associate</option>
-              <option value="AFFILIATE">Affiliate</option>
-              <option value="HONORARY">Honorary</option>
+            <select name="tierId" defaultValue={member?.tierId ?? tiers[0]?.id} className={inputClass}>
+              {tiers.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
             </select>
           </Field>
           <Field label="Status">
