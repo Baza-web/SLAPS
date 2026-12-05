@@ -88,10 +88,11 @@ line — verified directly (not inferred from the nav array) by hitting it as `A
 `COMMITTEE` and confirming a 404, not a redirect-then-render.
 
 SLAAPS's three real named users are seeded by `prisma/seed.ts` (`seedFounders()`):
-`azra@slaps.com` (`SUPER_ADMIN`, also has a Member profile since she's a past
-president — no `CommitteeTerm`/`CommitteeRole` seeded for her yet, since the real AGM
-dates aren't known; add that through the Presidency tab once they are), `basith@slaps.com`
-(`ADMIN`), `nimmi@slaps.com` (`COMMITTEE`). Their passwords come from
+`azra@slaps.com` and `basith@slaps.com` (both `SUPER_ADMIN` — they co-own the platform
+and can each onboard a new ASA sister association from `/platform`; Azra also has a
+Member profile since she's a past president — no `CommitteeTerm`/`CommitteeRole` seeded
+for her yet, since the real AGM dates aren't known; add that through the Presidency tab
+once they are), and `nimmi@slaps.com` (`COMMITTEE`). Their passwords come from
 `AZRA_PASSWORD`/`BASITH_PASSWORD`/`NIMMI_PASSWORD` env vars at deploy time — never
 hardcoded in source; if one is unset, a random password is generated and printed once
 to the deploy log, never written to a file.
