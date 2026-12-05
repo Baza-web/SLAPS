@@ -85,9 +85,15 @@ git history if you need the original, scaffold-only version:
   member, status/priority. A task can belong to a project, an event, or neither.
 - **Events** (`/events`) — AGM/Members' Day/CSR event records, with projects and
   tasks organized under them.
-- **Accounts** (`/accounts`, `/accounts/entries`) — full double-entry ledger: chart of
-  accounts, balanced journal entries, trial balance. See
-  `.claude/skills/accounting/SKILL.md` for the model and
+- **Accounts** (`/accounts`, `/accounts/entries`, `/accounts/balance-sheet`,
+  `/accounts/income-statement`) — full double-entry ledger: editable chart of accounts
+  (code/type lock once an account has postings, to protect past reports), balanced
+  journal entries, a per-account general ledger view (`/accounts/[id]`), trial balance,
+  Statement of Financial Position (Balance Sheet), and Income & Expenditure Statement
+  (non-profit terminology, not "P&L") — the Balance Sheet's Equity section includes a
+  computed "Accumulated Surplus/(Deficit)" line (Income − Expenditure to date) since
+  there's no period-end closing entry step; that's what makes Assets = Liabilities +
+  Equity hold. See `.claude/skills/accounting/SKILL.md` for the model and
   `.claude/skills/erp-patterns/SKILL.md` for ERPNext-derived refinements
   (`MembershipSubscription` for renewal automation, `clearedAt` for bank
   reconciliation) not yet implemented.

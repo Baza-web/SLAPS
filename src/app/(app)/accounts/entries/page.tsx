@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, EmptyState } from "@/components/ui";
+import { AccountsNav } from "@/components/accounts-nav";
 import { deleteJournalEntry } from "../actions";
 
 export default async function JournalEntriesPage() {
@@ -14,6 +15,7 @@ export default async function JournalEntriesPage() {
 
   return (
     <div className="space-y-6">
+      <AccountsNav />
       <PageHeader
         title="Journal entries"
         description="Every double-entry transaction in the ledger."

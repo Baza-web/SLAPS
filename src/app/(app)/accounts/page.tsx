@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, Field, inputClass, EmptyState } from "@/components/ui";
+import { AccountsNav } from "@/components/accounts-nav";
 import { createAccount, deleteAccount } from "./actions";
 import type { AccountType } from "@prisma/client";
 
@@ -53,9 +54,10 @@ export default async function AccountsPage({
 
   return (
     <div className="space-y-6">
+      <AccountsNav />
       <PageHeader
-        title="Accounts"
-        description="Chart of accounts and trial balance — the ledger behind the Treasurer's report."
+        title="Chart of Accounts"
+        description="The accounts behind every ledger entry, and the trial balance they roll up to."
         action={
           <Link href="/accounts/entries">
             <Button variant="secondary">Journal entries →</Button>
@@ -66,6 +68,12 @@ export default async function AccountsPage({
       {error === "duplicate_code" && (
         <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
           An account with that code already exists.
+        </p>
+      )}
+      {error === "has_postings" && (
+        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          This account has postings against it and can&apos;t be deleted — that would rewrite past
+          reports. Edit its name instead, or keep it and stop using it going forward.
         </p>
       )}
 
@@ -118,8 +126,10 @@ export default async function AccountsPage({
               {TYPE_ORDER.flatMap((type) => rows.filter((r) => r.type === type)).map((a) => (
                 <tr key={a.id}>
                   <td className="px-5 py-2">
-                    <p className="font-mono text-xs text-slate-500">{a.code}</p>
-                    <p className="text-slate-800">{a.name}</p>
+                    <Link href={`/accounts/${a.id}`} className="block hover:text-brand-700">
+                      <p className="font-mono text-xs text-slate-500">{a.code}</p>
+                      <p className="text-slate-800">{a.name}</p>
+                    </Link>
                   </td>
                   <td className="px-5 py-2 text-slate-500">{TYPE_LABEL[a.type]}</td>
                   <td className="px-5 py-2 text-right tabular-nums text-slate-800">

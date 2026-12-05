@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Field, Button, inputClass } from "@/components/ui";
+import { AccountsNav } from "@/components/accounts-nav";
 import { PostingsEditor } from "@/components/postings-editor";
 import { createJournalEntry } from "../../actions";
 
@@ -23,7 +24,8 @@ export default async function NewJournalEntryPage({
   ]);
 
   return (
-    <div>
+    <div className="space-y-6">
+      <AccountsNav />
       <PageHeader title="New journal entry" description="Record a balanced double-entry transaction." />
 
       {accounts.length < 2 ? (

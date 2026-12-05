@@ -25,8 +25,44 @@ export async function createAccount(formData: FormData) {
   redirect("/accounts");
 }
 
+export async function updateAccount(id: string, formData: FormData) {
+  const session = await requireSession();
+  const existing = await db.account.findFirst({ where: { id, organizationId: session.organizationId } });
+  if (!existing) notFound();
+
+  const name = req(formData.get("name"));
+  const code = req(formData.get("code"));
+  const type = formData.get("type") as AccountType;
+  if (!name || !code || !type) redirect(`/accounts/${id}?error=missing`);
+
+  // Code and type are only safe to change before the account has history —
+  // changing either after postings exist would silently rewrite past reports.
+  const postingCount = await db.posting.count({
+    where: { accountId: id, organizationId: session.organizationId },
+  });
+  const data: { name: string; code?: string; type?: AccountType } = { name };
+  if (postingCount === 0) {
+    data.code = code;
+    data.type = type;
+  }
+
+  try {
+    await db.account.updateMany({ where: { id, organizationId: session.organizationId }, data });
+  } catch (e) {
+    if (isUniqueConstraintError(e)) redirect(`/accounts/${id}?error=duplicate_code`);
+    throw e;
+  }
+  revalidatePath("/accounts");
+  revalidatePath(`/accounts/${id}`);
+  redirect(`/accounts/${id}`);
+}
+
 export async function deleteAccount(id: string) {
   const session = await requireSession();
+  const postingCount = await db.posting.count({
+    where: { accountId: id, organizationId: session.organizationId },
+  });
+  if (postingCount > 0) redirect("/accounts?error=has_postings");
   await db.account.deleteMany({ where: { id, organizationId: session.organizationId } });
   revalidatePath("/accounts");
   redirect("/accounts");
