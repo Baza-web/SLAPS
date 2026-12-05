@@ -60,10 +60,15 @@ no manual seed step needed.
       dev default.
 - [ ] `POSTGRES_PASSWORD` is set to something other than `slaps` for any deployment
       reachable over a network.
-- [ ] `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` are set to the real first Admin's
-      credentials, or the default admin's password is changed immediately after first
-      login (there's no self-service password change yet — update it directly via the
-      database, or ask an engineer to reseed with new env vars).
+- [ ] `AZRA_PASSWORD` / `BASITH_PASSWORD` / `NIMMI_PASSWORD` are set to SLAAPS's three
+      founder accounts' real passwords before the first deploy — if any is left unset,
+      a random one is generated and printed once to the deploy log instead (there's no
+      self-service password change yet — update it directly via the database, or
+      reseed with the env var set).
+- [ ] `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` only matter when onboarding a
+      different association (a non-`slaaps` `ORG_SLUG`) via the seed script — SLAAPS
+      itself always gets its three named founders instead (see above). A second
+      association can also be onboarded from the UI by a Super Admin, at `/platform`.
 - [ ] The `slaps-db` Docker volume (or wherever `DATABASE_URL` points) is covered by a
       backup — this is the association's financial ledger.
 - [ ] The host serves the app over HTTPS (a reverse proxy in front of the container is

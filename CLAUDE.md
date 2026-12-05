@@ -72,6 +72,30 @@ scope, no middleware doing this automatically. When adding a new model or route:
   try to view/guess-URL another org's data (member, account, task, event by ID). This
   is the one check that catches what type-checking and a same-tenant E2E pass cannot.
 
+## Super Admin / Platform
+
+`SUPER_ADMIN` is one `UserRole` value that is deliberately *not* confined to its own
+`organizationId` — see the enum comment in `prisma/schema.prisma`. It exists for one
+purpose: onboarding another ASA sister association onto this system from the UI
+(`/platform`, gated by `requireSuperAdmin()` in `src/lib/auth.ts`) instead of only via
+the seed script. It does **not** mean cross-org visibility into another org's members,
+accounts, or any other data — a Super Admin's own day-to-day pages (Members, Accounts,
+etc.) stay scoped to their own `organizationId` exactly like everyone else's; only
+`/platform` itself (listing Organizations, creating a new one + its first Admin) skips
+the scoping rule, and that is the one place in the codebase allowed to. Every route
+under `/platform` must call `requireSuperAdmin()`, not `requireSession()`, as its first
+line — verified directly (not inferred from the nav array) by hitting it as `ADMIN` and
+`COMMITTEE` and confirming a 404, not a redirect-then-render.
+
+SLAAPS's three real named users are seeded by `prisma/seed.ts` (`seedFounders()`):
+`azra@slaps.com` (`SUPER_ADMIN`, also has a Member profile since she's a past
+president — no `CommitteeTerm`/`CommitteeRole` seeded for her yet, since the real AGM
+dates aren't known; add that through the Presidency tab once they are), `basith@slaps.com`
+(`ADMIN`), `nimmi@slaps.com` (`COMMITTEE`). Their passwords come from
+`AZRA_PASSWORD`/`BASITH_PASSWORD`/`NIMMI_PASSWORD` env vars at deploy time — never
+hardcoded in source; if one is unset, a random password is generated and printed once
+to the deploy log, never written to a file.
+
 ## Modules (current scope)
 
 Phase 0 was redefined from "scaffold only" to a working MVP across all of these — see

@@ -11,6 +11,7 @@ import {
   CalendarCheckIcon,
   WalletIcon,
   SignOutIcon,
+  GlobeHemisphereWestIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { logout } from "@/app/(app)/actions";
 import type { SessionPayload } from "@/lib/auth";
@@ -25,8 +26,13 @@ const NAV = [
   { href: "/accounts", label: "Accounts", icon: WalletIcon },
 ] as const;
 
+const SUPER_ADMIN_NAV = [
+  { href: "/platform", label: "Platform", icon: GlobeHemisphereWestIcon },
+] as const;
+
 export function Sidebar({ session }: { session: SessionPayload }) {
   const pathname = usePathname();
+  const nav = session.role === "SUPER_ADMIN" ? [...NAV, ...SUPER_ADMIN_NAV] : NAV;
 
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-slate-200 bg-white md:flex">
@@ -41,7 +47,7 @@ export function Sidebar({ session }: { session: SessionPayload }) {
       </div>
 
       <nav className="flex-1 space-y-1 px-3 py-4">
-        {NAV.map((item) => {
+        {nav.map((item) => {
           const active = pathname === item.href || pathname.startsWith(item.href + "/");
           const Icon = item.icon;
           return (

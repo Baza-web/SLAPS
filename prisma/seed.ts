@@ -1,7 +1,20 @@
+import { randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
+import type { UserRole } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const db = new PrismaClient();
+
+// SLAAPS's real named founder accounts — not a generic demo admin. Each
+// password comes from its own env var at deploy time; never hardcode a
+// real person's password here. If the env var is unset (local/dev), a
+// random one is generated and printed once so the account still works,
+// but it's never the same value twice and never committed anywhere.
+const FOUNDERS: { email: string; name: string; role: UserRole; passwordEnv: string }[] = [
+  { email: "azra@slaps.com", name: "Azra", role: "SUPER_ADMIN", passwordEnv: "AZRA_PASSWORD" },
+  { email: "basith@slaps.com", name: "Basith", role: "ADMIN", passwordEnv: "BASITH_PASSWORD" },
+  { email: "nimmi@slaps.com", name: "Nimmi", role: "COMMITTEE", passwordEnv: "NIMMI_PASSWORD" },
+];
 
 const CHART_OF_ACCOUNTS = [
   { code: "Assets:Bank:Checking", name: "Bank — Checking", type: "ASSET" as const },
@@ -64,6 +77,59 @@ async function seedAdmin(organizationId: string) {
   }
 }
 
+async function seedFounders(organizationId: string) {
+  for (const founder of FOUNDERS) {
+    const existing = await db.user.findUnique({ where: { email: founder.email } });
+    if (existing) {
+      console.log(`Founder user already exists: ${founder.email}`);
+      continue;
+    }
+
+    const envPassword = process.env[founder.passwordEnv];
+    const password = envPassword ?? randomBytes(9).toString("base64url");
+
+    await db.user.create({
+      data: {
+        email: founder.email,
+        name: founder.name,
+        passwordHash: await bcrypt.hash(password, 12),
+        role: founder.role,
+        organizationId,
+      },
+    });
+
+    console.log(`Created founder user: ${founder.email} (${founder.role})`);
+    if (!envPassword) {
+      console.log(
+        `  ${founder.passwordEnv} not set — generated password: ${password} (share it securely and change it after first login).`,
+      );
+    }
+  }
+
+  // Azra is also a past SLAAPS president, so she gets a Member profile too.
+  // Deliberately no CommitteeTerm/CommitteeRole here — her real AGM term
+  // dates aren't known yet. Add that through the Presidency tab once they
+  // are, rather than seeding a placeholder date range as if it were real
+  // history (see CLAUDE.md).
+  const azraMember = await db.member.findFirst({
+    where: { organizationId, email: "azra@slaps.com" },
+  });
+  if (!azraMember) {
+    await db.member.create({
+      data: {
+        name: "Azra",
+        email: "azra@slaps.com",
+        tier: "HONORARY",
+        status: "ACTIVE",
+        organizationId,
+      },
+    });
+    console.log(
+      "Created Member profile for Azra (past president) — add her committee term via the Presidency tab once the real AGM dates are known.",
+    );
+  }
+}
+
 async function seedChartOfAccounts(organizationId: string) {
   const existing = await db.account.count({ where: { organizationId } });
   if (existing > 0) {
@@ -79,7 +145,15 @@ async function seedChartOfAccounts(organizationId: string) {
 
 async function main() {
   const org = await seedOrganization();
-  await seedAdmin(org.id);
+  // SLAAPS gets its three real named founders; any other association
+  // onboarded via this script (a new ORG_SLUG) gets the generic fallback
+  // admin instead — onboarding its own named users is for its own admin to
+  // do from /platform or a follow-up seed run, not this script's job.
+  if (org.slug === "slaaps") {
+    await seedFounders(org.id);
+  } else {
+    await seedAdmin(org.id);
+  }
   await seedChartOfAccounts(org.id);
 }
 

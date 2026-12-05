@@ -11,7 +11,16 @@ datasource db {
 // below — a Treasurer login doesn't require the person to currently hold
 // the elected Treasurer committee seat, and an elected committee member
 // doesn't automatically get a login.
+//
+// SUPER_ADMIN is the one role that isn't confined to its own organizationId
+// — it's the platform-level role for onboarding other ASA sister
+// associations onto this system (see requireSuperAdmin() in src/lib/auth.ts
+// and src/app/(app)/platform/). It's a deliberate, narrow exception to the
+// "every query scopes by organizationId" rule in CLAUDE.md, not a loophole:
+// it only unlocks the /platform area (list/create Organizations), never
+// cross-org access to another org's members, accounts, or any other data.
 enum UserRole {
+  SUPER_ADMIN
   ADMIN
   TREASURER
   COMMITTEE

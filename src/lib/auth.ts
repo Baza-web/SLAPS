@@ -1,7 +1,7 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import bcrypt from "bcryptjs";
 import type { UserRole } from "@prisma/client";
 
@@ -72,5 +72,16 @@ export async function clearSession() {
 export async function requireSession(): Promise<SessionPayload> {
   const session = await getSession();
   if (!session) redirect("/login");
+  return session;
+}
+
+// SUPER_ADMIN is the one role not confined to its own organizationId — see
+// the UserRole enum comment in schema.prisma. Every route under /platform
+// must call this, not requireSession(), as its first line: nav visibility
+// is not access control, and this is the one area where a regular Admin
+// must be refused outright, not just unable to see the link.
+export async function requireSuperAdmin(): Promise<SessionPayload> {
+  const session = await requireSession();
+  if (session.role !== "SUPER_ADMIN") notFound();
   return session;
 }
