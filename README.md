@@ -33,11 +33,29 @@ npm run dev
 ## Deploying
 
 ```bash
-cp .env.example .env          # set AUTH_SECRET
+cp .env.example .env          # set AUTH_SECRET, POSTGRES_PASSWORD, SEED_ADMIN_*
 docker compose up -d --build
 ```
 
-The `app` container runs `prisma migrate deploy` on startup before starting the server.
+The `app` container runs `prisma migrate deploy` then the (idempotent) seed script on
+every startup, so the chart of accounts and first Admin account are always in place —
+no manual seed step needed.
+
+### Going live — checklist
+
+- [ ] `AUTH_SECRET` is a real random value (`openssl rand -base64 32`), not the repo's
+      dev default.
+- [ ] `POSTGRES_PASSWORD` is set to something other than `slaps` for any deployment
+      reachable over a network.
+- [ ] `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` are set to the real first Admin's
+      credentials, or the default admin's password is changed immediately after first
+      login (there's no self-service password change yet — update it directly via the
+      database, or ask an engineer to reseed with new env vars).
+- [ ] The `slaps-db` Docker volume (or wherever `DATABASE_URL` points) is covered by a
+      backup — this is the association's financial ledger.
+- [ ] The host serves the app over HTTPS (a reverse proxy in front of the container is
+      fine) — session cookies are marked `secure` in production and will not be sent
+      over plain HTTP.
 
 ## Status
 

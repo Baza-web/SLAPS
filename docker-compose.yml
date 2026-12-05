@@ -4,7 +4,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: slaps
-      POSTGRES_PASSWORD: slaps
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-slaps}
       POSTGRES_DB: slaps
     volumes:
       - slaps-db:/var/lib/postgresql/data
@@ -21,8 +21,10 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: "postgresql://slaps:slaps@db:5432/slaps?schema=public"
+      DATABASE_URL: "postgresql://slaps:${POSTGRES_PASSWORD:-slaps}@db:5432/slaps?schema=public"
       AUTH_SECRET: ${AUTH_SECRET}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
     ports:
       - "3000:3000"
 
