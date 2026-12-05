@@ -15,6 +15,18 @@ Association of Administrative & Professional Secretaries.
 Out of scope for now: public website content and payment gateway integration (dues
 and other transactions are recorded manually in the ledger).
 
+## Multi-tenant by design
+
+SLAAPS is one of several national secretaries' associations federated under ASA (the
+Association of Secretaries and Administrative Professionals, Asia Pacific). Every
+member, group, project, event, and ledger entry belongs to one `Organization` — today
+that's SLAAPS alone, but a second country's association can be onboarded later as a
+new, fully isolated organization, not a shared one. There's no tenant-switcher UI or
+signup flow (that's a real feature to build only when there's an actual second
+customer) — onboarding one today is running the seed script with
+`ORG_SLUG`/`ORG_NAME`/`SEED_ADMIN_*` set to its values. See `CLAUDE.md` for the
+scoping rules every new query/route must follow.
+
 ## Tech stack
 
 Next.js (App Router) + TypeScript, PostgreSQL via Prisma, server actions instead of a

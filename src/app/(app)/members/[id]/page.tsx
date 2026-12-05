@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button } from "@/components/ui";
 import { MemberForm } from "../member-form";
 import { updateMember, deleteMember } from "../actions";
@@ -13,9 +14,10 @@ export default async function MemberDetailPage({
 }) {
   const { id } = await params;
   const { error } = await searchParams;
+  const session = await requireSession();
 
-  const member = await db.member.findUnique({
-    where: { id },
+  const member = await db.member.findFirst({
+    where: { id, organizationId: session.organizationId },
     include: {
       committeeRoles: { include: { term: true }, orderBy: { term: { agmNumber: "desc" } } },
       groups: true,

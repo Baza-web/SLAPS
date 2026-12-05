@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, Field, inputClass, EmptyState } from "@/components/ui";
 import { createEvent } from "./actions";
 
 const STATUS_TONE = { PLANNED: "slate", CONFIRMED: "green", COMPLETED: "blue", CANCELLED: "red" } as const;
 
 export default async function EventsPage() {
+  const session = await requireSession();
   const events = await db.event.findMany({
+    where: { organizationId: session.organizationId },
     orderBy: { eventDate: "desc" },
     include: { _count: { select: { tasks: true, projects: true } } },
   });

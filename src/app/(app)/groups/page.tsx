@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Button, Field, inputClass, EmptyState } from "@/components/ui";
 import { createGroup } from "./actions";
 
@@ -9,7 +10,9 @@ export default async function GroupsPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
+  const session = await requireSession();
   const groups = await db.group.findMany({
+    where: { organizationId: session.organizationId },
     orderBy: { name: "asc" },
     include: { _count: { select: { members: true } } },
   });

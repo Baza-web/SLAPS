@@ -17,7 +17,28 @@ const CHART_OF_ACCOUNTS = [
   { code: "Expenses:BankCharges", name: "Bank charges", type: "EXPENSE" as const },
 ];
 
-async function seedAdmin() {
+// Every national secretaries' association onboarded onto this system (SLAAPS
+// first, any ASA sister association later) is one Organization row, with its
+// own admin and chart of accounts — never shared with another. To onboard a
+// second one, run this seed again with ORG_NAME/ORG_SLUG/SEED_ADMIN_* set to
+// its values; it will create a new, fully isolated Organization rather than
+// reusing SLAAPS's.
+async function seedOrganization() {
+  const slug = process.env.ORG_SLUG ?? "slaaps";
+  const name = process.env.ORG_NAME ?? "SLAAPS";
+
+  const existing = await db.organization.findUnique({ where: { slug } });
+  if (existing) {
+    console.log(`Organization already exists: ${name} (${slug})`);
+    return existing;
+  }
+
+  const org = await db.organization.create({ data: { slug, name } });
+  console.log(`Created organization: ${name} (${slug})`);
+  return org;
+}
+
+async function seedAdmin(organizationId: string) {
   const email = process.env.SEED_ADMIN_EMAIL ?? "admin@slaapsonline.com";
   const password = process.env.SEED_ADMIN_PASSWORD ?? "changeme123";
 
@@ -33,6 +54,7 @@ async function seedAdmin() {
       name: "SLAAPS Admin",
       passwordHash: await bcrypt.hash(password, 12),
       role: "ADMIN",
+      organizationId,
     },
   });
 
@@ -42,20 +64,23 @@ async function seedAdmin() {
   }
 }
 
-async function seedChartOfAccounts() {
-  const existing = await db.account.count();
+async function seedChartOfAccounts(organizationId: string) {
+  const existing = await db.account.count({ where: { organizationId } });
   if (existing > 0) {
     console.log("Chart of accounts already present, skipping.");
     return;
   }
 
-  await db.account.createMany({ data: CHART_OF_ACCOUNTS });
+  await db.account.createMany({
+    data: CHART_OF_ACCOUNTS.map((a) => ({ ...a, organizationId })),
+  });
   console.log(`Created ${CHART_OF_ACCOUNTS.length} starter accounts.`);
 }
 
 async function main() {
-  await seedAdmin();
-  await seedChartOfAccounts();
+  const org = await seedOrganization();
+  await seedAdmin(org.id);
+  await seedChartOfAccounts(org.id);
 }
 
 main()

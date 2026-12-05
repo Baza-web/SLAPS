@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button } from "@/components/ui";
 import { StatusSelect } from "@/components/status-select";
 import { TaskTable } from "@/components/task-table";
@@ -12,13 +13,14 @@ export default async function ProjectDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const session = await requireSession();
 
   const [project, members] = await Promise.all([
-    db.project.findUnique({
-      where: { id },
+    db.project.findFirst({
+      where: { id, organizationId: session.organizationId },
       include: { event: true, tasks: { include: { assignee: true }, orderBy: { createdAt: "desc" } } },
     }),
-    db.member.findMany({ orderBy: { name: "asc" } }),
+    db.member.findMany({ where: { organizationId: session.organizationId }, orderBy: { name: "asc" } }),
   ]);
 
   if (!project) notFound();

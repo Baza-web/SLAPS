@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, Field, inputClass, EmptyState } from "@/components/ui";
 import { createProject } from "./actions";
 
 const STATUS_TONE = { PLANNING: "slate", ACTIVE: "green", ON_HOLD: "amber", COMPLETED: "blue" } as const;
 
 export default async function ProjectsPage() {
+  const session = await requireSession();
   const [projects, events] = await Promise.all([
     db.project.findMany({
+      where: { organizationId: session.organizationId },
       orderBy: { createdAt: "desc" },
       include: { event: true, _count: { select: { tasks: true } } },
     }),
-    db.event.findMany({ orderBy: { eventDate: "desc" } }),
+    db.event.findMany({ where: { organizationId: session.organizationId }, orderBy: { eventDate: "desc" } }),
   ]);
 
   return (

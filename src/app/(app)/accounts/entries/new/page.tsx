@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Field, Button, inputClass } from "@/components/ui";
 import { PostingsEditor } from "@/components/postings-editor";
 import { createJournalEntry } from "../../actions";
@@ -15,9 +16,10 @@ export default async function NewJournalEntryPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
+  const session = await requireSession();
   const [accounts, members] = await Promise.all([
-    db.account.findMany({ orderBy: { code: "asc" } }),
-    db.member.findMany({ orderBy: { name: "asc" } }),
+    db.account.findMany({ where: { organizationId: session.organizationId }, orderBy: { code: "asc" } }),
+    db.member.findMany({ where: { organizationId: session.organizationId }, orderBy: { name: "asc" } }),
   ]);
 
   return (

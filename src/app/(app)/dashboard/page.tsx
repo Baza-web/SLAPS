@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { Card, Badge } from "@/components/ui";
 
 export default async function DashboardPage() {
+  const session = await requireSession();
+  const orgId = session.organizationId;
+
   const [
     memberCount,
     activeCount,
@@ -11,19 +15,19 @@ export default async function DashboardPage() {
     upcomingEvents,
     accountSums,
   ] = await Promise.all([
-    db.member.count(),
-    db.member.count({ where: { status: "ACTIVE" } }),
-    db.group.count(),
-    db.task.count({ where: { status: { not: "DONE" } } }),
+    db.member.count({ where: { organizationId: orgId } }),
+    db.member.count({ where: { organizationId: orgId, status: "ACTIVE" } }),
+    db.group.count({ where: { organizationId: orgId } }),
+    db.task.count({ where: { organizationId: orgId, status: { not: "DONE" } } }),
     db.event.findMany({
-      where: { eventDate: { gte: new Date() } },
+      where: { organizationId: orgId, eventDate: { gte: new Date() } },
       orderBy: { eventDate: "asc" },
       take: 3,
     }),
     db.posting.groupBy({
       by: ["accountId"],
       _sum: { amount: true },
-      where: { account: { code: { startsWith: "Assets:Receivable" } } },
+      where: { organizationId: orgId, account: { code: { startsWith: "Assets:Receivable" } } },
     }),
   ]);
 
@@ -40,7 +44,9 @@ export default async function DashboardPage() {
   return (
     <div>
       <h1 className="text-lg font-semibold text-slate-900">Dashboard</h1>
-      <p className="mt-1 text-sm text-slate-500">An overview of SLAAPS&apos;s members, work, and books.</p>
+      <p className="mt-1 text-sm text-slate-500">
+        An overview of {session.organizationName}&apos;s members, work, and books.
+      </p>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {stats.map((stat) => (

@@ -36,7 +36,7 @@ export function Sidebar({ session }: { session: SessionPayload }) {
         </div>
         <div>
           <p className="text-sm font-semibold text-slate-900">SLAPS</p>
-          <p className="text-xs text-slate-500">SLAAPS</p>
+          <p className="truncate text-xs text-slate-500">{session.organizationName}</p>
         </div>
       </div>
 

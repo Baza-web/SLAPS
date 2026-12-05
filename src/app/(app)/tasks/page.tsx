@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { PageHeader, Card } from "@/components/ui";
 import { TaskTable } from "@/components/task-table";
 
 export default async function TasksPage() {
+  const session = await requireSession();
   const [tasks, members] = await Promise.all([
     db.task.findMany({
+      where: { organizationId: session.organizationId },
       orderBy: { createdAt: "desc" },
       include: { assignee: true, project: true, event: true },
     }),
-    db.member.findMany({ orderBy: { name: "asc" } }),
+    db.member.findMany({ where: { organizationId: session.organizationId }, orderBy: { name: "asc" } }),
   ]);
 
   return (

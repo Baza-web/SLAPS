@@ -1,20 +1,22 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { req, str, date } from "@/lib/form";
 import { isUniqueConstraintError } from "@/lib/db-errors";
 import type { AccountType, VoucherType } from "@prisma/client";
 
 export async function createAccount(formData: FormData) {
+  const session = await requireSession();
   const code = req(formData.get("code"));
   const name = req(formData.get("name"));
   const type = formData.get("type") as AccountType;
   if (!code || !name || !type) redirect("/accounts?error=1");
 
   try {
-    await db.account.create({ data: { code, name, type } });
+    await db.account.create({ data: { code, name, type, organizationId: session.organizationId } });
   } catch (e) {
     if (isUniqueConstraintError(e)) redirect("/accounts?error=duplicate_code");
     throw e;
@@ -24,7 +26,8 @@ export async function createAccount(formData: FormData) {
 }
 
 export async function deleteAccount(id: string) {
-  await db.account.delete({ where: { id } });
+  const session = await requireSession();
+  await db.account.deleteMany({ where: { id, organizationId: session.organizationId } });
   revalidatePath("/accounts");
   redirect("/accounts");
 }
@@ -34,6 +37,7 @@ export async function deleteAccount(id: string) {
 // see .claude/skills/accounting/SKILL.md for the sign convention. Enforced
 // here, in cents, never trusted from the client.
 export async function createJournalEntry(formData: FormData) {
+  const session = await requireSession();
   const entryDate = date(formData.get("date"));
   const description = req(formData.get("description"));
   const voucherType = (formData.get("voucherType") as VoucherType) || "ADJUSTMENT";
@@ -56,9 +60,18 @@ export async function createJournalEntry(formData: FormData) {
     redirect("/accounts/entries/new?error=unbalanced");
   }
 
+  const orgAccountCount = await db.account.count({
+    where: { id: { in: accountIds }, organizationId: session.organizationId },
+  });
+  if (orgAccountCount !== new Set(accountIds).size) notFound();
+  if (memberId) {
+    const member = await db.member.findFirst({ where: { id: memberId, organizationId: session.organizationId } });
+    if (!member) notFound();
+  }
+
   await db.$transaction(async (tx) => {
     const entry = await tx.journalEntry.create({
-      data: { date: entryDate, description, voucherType, memberId },
+      data: { date: entryDate, description, voucherType, memberId, organizationId: session.organizationId },
     });
 
     await tx.posting.createMany({
@@ -66,6 +79,7 @@ export async function createJournalEntry(formData: FormData) {
         entryId: entry.id,
         accountId,
         amount: cents[i] / 100,
+        organizationId: session.organizationId,
       })),
     });
   });
@@ -76,7 +90,8 @@ export async function createJournalEntry(formData: FormData) {
 }
 
 export async function deleteJournalEntry(id: string) {
-  await db.journalEntry.delete({ where: { id } });
+  const session = await requireSession();
+  await db.journalEntry.deleteMany({ where: { id, organizationId: session.organizationId } });
   revalidatePath("/accounts");
   revalidatePath("/accounts/entries");
   redirect("/accounts/entries");

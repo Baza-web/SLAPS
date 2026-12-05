@@ -31,6 +31,47 @@ Work this codebase wearing all of these hats at once, every session, not just wh
 4. If a feature can be exercised end-to-end locally (not just type-checked), do it —
    hit the real route, don't just trust that the code "looks right."
 
+## Multi-tenancy
+
+SLAAPS is one of several national secretaries' associations federated under **ASA —
+the Association of Secretaries and Administrative Professionals, Asia Pacific**
+(SLAAPS joined in 1990; member countries meet at ASA's biennial Congress, hosted on
+rotation — Sri Lanka hosted the 14th in 2000). Each national association runs its own
+members, dues, ledger, and committee, fully independently of the others — there's no
+shared data between them. That makes this the simple kind of multi-tenancy: clean
+per-organization isolation, not a shared hierarchy.
+
+Every tenant-owned model carries an `organizationId` (mirrors ERPNext's `Company`
+field — see `.claude/skills/erp-patterns/SKILL.md`), and **every** query and mutation
+must filter/set it via `requireSession()` (`src/lib/auth.ts`) — there is no default
+scope, no middleware doing this automatically. When adding a new model or route:
+
+- Every `findMany`/`findFirst`/`count`/`groupBy` needs `organizationId` in its `where`.
+  A relation filter (e.g. `account: { code: { startsWith: ... } }`) does **not**
+  inherit scoping from the parent — it needs its own `organizationId` too (the
+  dashboard's receivables aggregation was the one real bug this caught: a `groupBy`
+  with a relation filter and no direct org scope would have summed every tenant's
+  postings together).
+- Every `create` needs `organizationId: session.organizationId` in its `data`.
+- Any FK the user supplies at creation time that points to another tenant-owned row
+  (an `eventId`, `projectId`, `assigneeId`, `memberId`, `accountId`, …) must be
+  verified to belong to the same org before the write — otherwise org A can link its
+  own records into org B's relations (e.g. a project with another org's `eventId`
+  would then show up in that org's event detail page). `createTask`/`createProject`/
+  `createJournalEntry`/`assignRole` all do this with a `findFirst` check; follow that
+  pattern for new cross-references.
+- `User.email` is the one exception kept globally unique — login has no "which
+  organization" selector, so a login email must resolve to exactly one account.
+  Everything else (`Member.email`, `Group.name`, `Account.code`,
+  `CommitteeTerm.agmNumber`) is unique **per organization**, not globally.
+- There is deliberately no tenant-switcher UI, signup flow, or billing yet — onboarding
+  a second association is a seed-script run (`ORG_SLUG`/`ORG_NAME`/`SEED_ADMIN_*` env
+  vars, see `prisma/seed.ts`), not a product feature. Build that UI only when there's
+  an actual second customer, not speculatively.
+- Before trusting any of the above, verify it directly: log in as one org's admin and
+  try to view/guess-URL another org's data (member, account, task, event by ID). This
+  is the one check that catches what type-checking and a same-tenant E2E pass cannot.
+
 ## Modules (current scope)
 
 Phase 0 was redefined from "scaffold only" to a working MVP across all of these — see

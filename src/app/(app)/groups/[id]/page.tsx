@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Button, Field, inputClass, EmptyState } from "@/components/ui";
 import { addMemberToGroup, removeMemberFromGroup, deleteGroup } from "../actions";
 
@@ -9,10 +10,14 @@ export default async function GroupDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const session = await requireSession();
 
   const [group, allMembers] = await Promise.all([
-    db.group.findUnique({ where: { id }, include: { members: { orderBy: { name: "asc" } } } }),
-    db.member.findMany({ orderBy: { name: "asc" } }),
+    db.group.findFirst({
+      where: { id, organizationId: session.organizationId },
+      include: { members: { orderBy: { name: "asc" } } },
+    }),
+    db.member.findMany({ where: { organizationId: session.organizationId }, orderBy: { name: "asc" } }),
   ]);
 
   if (!group) notFound();

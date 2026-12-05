@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, EmptyState } from "@/components/ui";
 
 const STATUS_TONE = { ACTIVE: "green", LAPSED: "red", PENDING: "amber" } as const;
 
 export default async function MembersPage() {
-  const members = await db.member.findMany({ orderBy: { name: "asc" } });
+  const session = await requireSession();
+  const members = await db.member.findMany({
+    where: { organizationId: session.organizationId },
+    orderBy: { name: "asc" },
+  });
 
   return (
     <div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, EmptyState } from "@/components/ui";
 import type { CommitteeRoleType } from "@prisma/client";
 
@@ -51,13 +52,15 @@ function Avatar({ name, photoUrl, size = 48 }: { name: string; photoUrl?: string
 }
 
 export default async function TeamPage() {
+  const session = await requireSession();
   const current =
     (await db.committeeTerm.findFirst({
-      where: { endDate: null },
+      where: { endDate: null, organizationId: session.organizationId },
       orderBy: { agmNumber: "desc" },
       include: { roles: { include: { member: true } } },
     })) ??
     (await db.committeeTerm.findFirst({
+      where: { organizationId: session.organizationId },
       orderBy: { agmNumber: "desc" },
       include: { roles: { include: { member: true } } },
     }));

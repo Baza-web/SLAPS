@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, EmptyState } from "@/components/ui";
 import { deleteJournalEntry } from "../actions";
 
 export default async function JournalEntriesPage() {
+  const session = await requireSession();
   const entries = await db.journalEntry.findMany({
+    where: { organizationId: session.organizationId },
     orderBy: { date: "desc" },
     include: { postings: { include: { account: true } }, member: true },
   });

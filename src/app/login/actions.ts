@@ -12,7 +12,7 @@ export async function login(formData: FormData) {
     redirect("/login?error=1");
   }
 
-  const user = await db.user.findUnique({ where: { email } });
+  const user = await db.user.findUnique({ where: { email }, include: { organization: true } });
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
     redirect("/login?error=1");
   }
@@ -22,6 +22,8 @@ export async function login(formData: FormData) {
     email: user.email,
     name: user.name,
     role: user.role,
+    organizationId: user.organizationId,
+    organizationName: user.organization.name,
   });
 
   redirect("/dashboard");

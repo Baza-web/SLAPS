@@ -1,6 +1,7 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import type { UserRole } from "@prisma/client";
 
@@ -20,6 +21,8 @@ export type SessionPayload = {
   email: string;
   name: string;
   role: UserRole;
+  organizationId: string;
+  organizationName: string;
 };
 
 export async function hashPassword(password: string) {
@@ -60,4 +63,14 @@ export async function getSession(): Promise<SessionPayload | null> {
 
 export async function clearSession() {
   (await cookies()).delete(COOKIE_NAME);
+}
+
+// Every server action that touches tenant-owned data calls this first —
+// it's the one place that would ever need to change if sessions stopped
+// implying a single organizationId (e.g. a future "switch organization"
+// feature for someone who belongs to more than one).
+export async function requireSession(): Promise<SessionPayload> {
+  const session = await getSession();
+  if (!session) redirect("/login");
+  return session;
 }

@@ -3,11 +3,13 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { str, req } from "@/lib/form";
 import { isUniqueConstraintError } from "@/lib/db-errors";
 import type { MembershipTier, MembershipStatus } from "@prisma/client";
 
 export async function createMember(formData: FormData) {
+  const session = await requireSession();
   const name = req(formData.get("name"));
   if (!name) redirect("/members/new?error=1");
 
@@ -24,6 +26,7 @@ export async function createMember(formData: FormData) {
         bio: str(formData.get("bio")),
         tier: (formData.get("tier") as MembershipTier) || "ASSOCIATE",
         status: (formData.get("status") as MembershipStatus) || "PENDING",
+        organizationId: session.organizationId,
       },
     });
     memberId = member.id;
@@ -37,12 +40,13 @@ export async function createMember(formData: FormData) {
 }
 
 export async function updateMember(id: string, formData: FormData) {
+  const session = await requireSession();
   const name = req(formData.get("name"));
   if (!name) redirect(`/members/${id}?error=1`);
 
   try {
-    await db.member.update({
-      where: { id },
+    const { count } = await db.member.updateMany({
+      where: { id, organizationId: session.organizationId },
       data: {
         name,
         email: str(formData.get("email")),
@@ -55,6 +59,7 @@ export async function updateMember(id: string, formData: FormData) {
         status: (formData.get("status") as MembershipStatus) || "PENDING",
       },
     });
+    if (count === 0) redirect("/members");
   } catch (e) {
     if (isUniqueConstraintError(e)) redirect(`/members/${id}?error=duplicate_email`);
     throw e;
@@ -66,7 +71,8 @@ export async function updateMember(id: string, formData: FormData) {
 }
 
 export async function deleteMember(id: string) {
-  await db.member.delete({ where: { id } });
+  const session = await requireSession();
+  await db.member.deleteMany({ where: { id, organizationId: session.organizationId } });
   revalidatePath("/members");
   redirect("/members");
 }

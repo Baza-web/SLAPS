@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, Field, inputClass, EmptyState } from "@/components/ui";
 import { createAccount, deleteAccount } from "./actions";
 import type { AccountType } from "@prisma/client";
@@ -24,9 +25,14 @@ export default async function AccountsPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
+  const session = await requireSession();
   const [accounts, sums] = await Promise.all([
-    db.account.findMany({ orderBy: { code: "asc" } }),
-    db.posting.groupBy({ by: ["accountId"], _sum: { amount: true } }),
+    db.account.findMany({ where: { organizationId: session.organizationId }, orderBy: { code: "asc" } }),
+    db.posting.groupBy({
+      by: ["accountId"],
+      where: { organizationId: session.organizationId },
+      _sum: { amount: true },
+    }),
   ]);
 
   const balanceByAccount = new Map(sums.map((s) => [s.accountId, Number(s._sum.amount ?? 0)]));
