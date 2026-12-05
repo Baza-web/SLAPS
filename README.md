@@ -14,6 +14,8 @@ Association of Administrative & Professional Secretaries.
 - **Events** — AGM/Members' Day/CSR events, with projects and tasks organized under them.
 - **Accounts** — full double-entry ledger: editable chart of accounts, journal entries, trial
   balance, Statement of Financial Position (Balance Sheet), and Income & Expenditure Statement.
+- **Attendance** — geofenced meeting check-in for activity monitoring (not payroll); Admin
+  sets up venues and meetings, anyone logged in can check a member in.
 
 Out of scope for now: public website content and payment gateway integration (dues
 and other transactions are recorded manually in the ledger).

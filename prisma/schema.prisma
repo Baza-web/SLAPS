@@ -104,17 +104,20 @@ model Organization {
   slug      String   @unique
   createdAt DateTime @default(now())
 
-  users          User[]
-  members        Member[]
-  groups         Group[]
-  events         Event[]
-  projects       Project[]
-  tasks          Task[]
-  accounts       Account[]
-  journalEntries JournalEntry[]
-  postings       Posting[]
-  committeeTerms CommitteeTerm[]
-  committeeRoles CommitteeRole[]
+  users              User[]
+  members            Member[]
+  groups             Group[]
+  events             Event[]
+  projects           Project[]
+  tasks              Task[]
+  accounts           Account[]
+  journalEntries     JournalEntry[]
+  postings           Posting[]
+  committeeTerms     CommitteeTerm[]
+  committeeRoles     CommitteeRole[]
+  branches           Branch[]
+  meetings           Meeting[]
+  attendanceCheckIns AttendanceCheckIn[]
 }
 
 model User {
@@ -139,7 +142,7 @@ model Member {
   email          String?
   phone          String?
   address        String?
-  jobTitle       String?          // their day-job / workplace — relevant for a secretaries' association
+  jobTitle       String? // their day-job / workplace — relevant for a secretaries' association
   photoUrl       String?
   bio            String?
   tier           MembershipTier   @default(ASSOCIATE)
@@ -150,10 +153,11 @@ model Member {
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
-  committeeRoles CommitteeRole[]
-  groups         Group[]         @relation("GroupMembers")
-  assignedTasks  Task[]          @relation("TaskAssignee")
-  journalEntries JournalEntry[]
+  committeeRoles     CommitteeRole[]
+  groups             Group[]             @relation("GroupMembers")
+  assignedTasks      Task[]              @relation("TaskAssignee")
+  journalEntries     JournalEntry[]
+  attendanceCheckIns AttendanceCheckIn[]
 
   @@unique([organizationId, email])
   @@index([organizationId])
@@ -310,5 +314,65 @@ model Posting {
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  @@index([organizationId])
+}
+
+// A physical venue with a geofence, set up by an Admin — e.g. the SLAAPS
+// office or a conference hall. radiusMeters is how far from (latitude,
+// longitude) a check-in is still accepted from.
+model Branch {
+  id             String       @id @default(cuid())
+  name           String
+  address        String?
+  latitude       Float
+  longitude      Float
+  radiusMeters   Int          @default(150)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  meetings Meeting[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+// One meeting at one Branch. Attendance is activity monitoring only — not
+// payroll, not linked to dues or any ledger entry.
+model Meeting {
+  id             String       @id @default(cuid())
+  title          String
+  startsAt       DateTime
+  notes          String?
+  branchId       String
+  branch         Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  checkIns AttendanceCheckIn[]
+
+  @@index([organizationId])
+}
+
+// One member's check-in at one meeting. latitude/longitude/distanceMeters
+// are the reading taken at check-in time, kept for audit — distanceMeters
+// is always <= the branch's radiusMeters at the moment it was recorded,
+// verified server-side in checkIn() (src/app/(app)/attendance/actions.ts),
+// never trusted from the client beyond the raw coordinates.
+model AttendanceCheckIn {
+  id             String       @id @default(cuid())
+  meetingId      String
+  meeting        Meeting      @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  memberId       String
+  member         Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  checkedInAt    DateTime     @default(now())
+  latitude       Float
+  longitude      Float
+  distanceMeters Float
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([meetingId, memberId])
   @@index([organizationId])
 }

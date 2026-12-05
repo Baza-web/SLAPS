@@ -131,6 +131,18 @@ git history if you need the original, scaffold-only version:
   (`MembershipSubscription` for renewal automation, `clearedAt` for bank
   reconciliation) not yet implemented.
 
+- **Attendance** (`/attendance`, `/attendance/branches`, `/attendance/[meetingId]`) —
+  geofenced meeting check-in, for activity monitoring only (explicitly **not** payroll).
+  `Branch` (a venue: name, latitude/longitude, `radiusMeters`) and `Meeting` (tied to a
+  branch) are set up by `ADMIN`/`SUPER_ADMIN` only (`requireAdmin()`); checking a member
+  in is open to anyone logged in, since it's normally done from one shared device at the
+  door, not each member's own login. `checkIn()` in
+  `src/app/(app)/attendance/actions.ts` recomputes the distance server-side
+  (`src/lib/geo.ts`, Haversine) from the raw coordinates the browser reports — the
+  client never gets to assert "I'm in range" on its own. `AttendanceCheckIn` has a
+  `@@unique([meetingId, memberId])` so the UI simply drops an already-checked-in member
+  from the picker rather than erroring.
+
 Explicitly deprioritized: payment gateway integration (dues/expenses are recorded
 manually in the ledger). Still future work, not yet built: member self-service login,
 CSV/Excel import of the existing member list, automated dues renewal via a
