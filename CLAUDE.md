@@ -167,6 +167,8 @@ git history if you need the original, scaffold-only version:
   `DONE` shows "Overdue — Due <date>" in red (`TaskTable`, computed live from
   `dueDate < now`, same "never a stored flag" rule as Dues overdue) — the Dashboard
   has a matching "Overdue tasks" card (count + the 5 most overdue, with assignee).
+  `/projects` itself also has a status filter, same pattern — it was the one
+  list-type page in the codebase still missing one, once Tasks and Events both had it.
 - **Events** (`/events`) — AGM/Members' Day/CSR event records, with projects and
   tasks organized under them; a status filter (same plain-GET-form pattern as
   Members/Tasks) as the list grows year over year.

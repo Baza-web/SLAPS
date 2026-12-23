@@ -3,25 +3,42 @@ import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, Field, inputClass, EmptyState } from "@/components/ui";
 import { createProject } from "./actions";
+import type { ProjectStatus } from "@prisma/client";
 
 const STATUS_TONE = { PLANNING: "slate", ACTIVE: "green", ON_HOLD: "amber", COMPLETED: "blue" } as const;
+const STATUS_OPTIONS: ProjectStatus[] = ["PLANNING", "ACTIVE", "ON_HOLD", "COMPLETED"];
 
-export default async function ProjectsPage() {
+export default async function ProjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
+  const { status } = await searchParams;
   const session = await requireSession();
-  const [projects, events] = await Promise.all([
+  const [projects, totalCount, events] = await Promise.all([
     db.project.findMany({
-      where: { organizationId: session.organizationId },
+      where: {
+        organizationId: session.organizationId,
+        ...(status && { status: status as ProjectStatus }),
+      },
       orderBy: { createdAt: "desc" },
       include: { event: true, _count: { select: { tasks: true } } },
     }),
+    db.project.count({ where: { organizationId: session.organizationId } }),
     db.event.findMany({ where: { organizationId: session.organizationId }, orderBy: { eventDate: "desc" } }),
   ]);
+
+  const filtered = Boolean(status);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Projects & Tasks"
-        description="Plan work and assign it to members."
+        description={
+          filtered
+            ? `${projects.length} of ${totalCount} project${totalCount === 1 ? "" : "s"} match`
+            : "Plan work and assign it to members."
+        }
         action={
           <Link href="/tasks" className="text-sm font-medium text-brand-700">
             View all tasks →
@@ -62,8 +79,32 @@ export default async function ProjectsPage() {
         </form>
       </Card>
 
+      {totalCount > 0 && (
+        <form className="flex flex-wrap items-end gap-3">
+          <label className="block text-sm font-medium text-slate-700">
+            Status
+            <select name="status" defaultValue={status ?? ""} className={inputClass}>
+              <option value="">All statuses</option>
+              {STATUS_OPTIONS.map((s) => (
+                <option key={s} value={s}>
+                  {s.replace(/_/g, " ")}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button type="submit" variant="secondary">
+            Filter
+          </Button>
+          {filtered && (
+            <Link href="/projects" className="text-sm text-slate-500 hover:text-slate-800">
+              Clear
+            </Link>
+          )}
+        </form>
+      )}
+
       {projects.length === 0 ? (
-        <EmptyState title="No projects yet" />
+        <EmptyState title={filtered ? "No projects match" : "No projects yet"} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((p) => (
