@@ -10,6 +10,7 @@ import {
   KanbanIcon,
   CalendarCheckIcon,
   WalletIcon,
+  ReceiptIcon,
   SignOutIcon,
   GlobeHemisphereWestIcon,
   CrownIcon,
@@ -28,6 +29,7 @@ const NAV = [
   { href: "/projects", label: "Projects & Tasks", icon: KanbanIcon },
   { href: "/events", label: "Events", icon: CalendarCheckIcon },
   { href: "/attendance", label: "Attendance", icon: MapPinLineIcon },
+  { href: "/dues", label: "Dues", icon: ReceiptIcon },
   { href: "/accounts", label: "Accounts", icon: WalletIcon },
 ] as const;
 

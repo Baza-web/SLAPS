@@ -4,7 +4,7 @@ import { redirect, notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { req } from "@/lib/form";
+import { req, num } from "@/lib/form";
 import { isUniqueConstraintError } from "@/lib/db-errors";
 
 function revalidateHierarchyConsumers() {
@@ -14,6 +14,7 @@ function revalidateHierarchyConsumers() {
   revalidatePath("/team/manage");
   revalidatePath("/presidency");
   revalidatePath("/members");
+  revalidatePath("/dues");
 }
 
 export async function createRole(formData: FormData) {
@@ -154,11 +155,15 @@ export async function updateTier(id: string, formData: FormData) {
   const session = await requireAdmin();
   const name = req(formData.get("name"));
   if (!name) redirect("/hierarchy?error=missing");
+  // Empty = no default dues price for this tier (e.g. Honorary) — Dues
+  // enrollment then just asks the Treasurer to type an amount instead of
+  // prefilling one.
+  const defaultAnnualAmount = num(formData.get("defaultAnnualAmount"));
 
   try {
     await db.membershipTierDefinition.updateMany({
       where: { id, organizationId: session.organizationId },
-      data: { name },
+      data: { name, defaultAnnualAmount },
     });
   } catch (e) {
     if (isUniqueConstraintError(e)) redirect("/hierarchy?error=duplicate_tier");

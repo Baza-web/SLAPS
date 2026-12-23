@@ -125,7 +125,8 @@ export default async function HierarchyPage({
         <h2 className="text-sm font-semibold text-slate-900">Membership tiers</h2>
         <p className="mt-1 text-xs text-slate-500">
           Used on the Members directory — e.g. Associate, Affiliate, Honorary, or your own like
-          &ldquo;New Member&rdquo; or &ldquo;Lifetime Member&rdquo;.
+          &ldquo;New Member&rdquo; or &ldquo;Lifetime Member&rdquo;. The dues/yr amount prefills the
+          Dues page when enrolling a member at this tier — leave it blank for tiers that don&apos;t pay dues.
         </p>
 
         <ul className="mt-4 space-y-2">
@@ -144,6 +145,19 @@ export default async function HierarchyPage({
 
               <form action={updateTier.bind(null, tier.id)} className="flex flex-1 items-center gap-3">
                 <input name="name" defaultValue={tier.name} required className={inputClass} style={{ width: 200 }} />
+                <div className="flex items-center gap-1 text-sm text-slate-500">
+                  <span>Rs.</span>
+                  <input
+                    name="defaultAnnualAmount"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    defaultValue={tier.defaultAnnualAmount ? Number(tier.defaultAnnualAmount) : ""}
+                    placeholder="dues/yr"
+                    className={inputClass}
+                    style={{ width: 110 }}
+                  />
+                </div>
                 <Button type="submit" variant="secondary">
                   Save
                 </Button>

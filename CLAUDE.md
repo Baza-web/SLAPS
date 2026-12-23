@@ -129,8 +129,24 @@ git history if you need the original, scaffold-only version:
   there's no period-end closing entry step; that's what makes Assets = Liabilities +
   Equity hold. See `.claude/skills/accounting/SKILL.md` for the model and
   `.claude/skills/erp-patterns/SKILL.md` for ERPNext-derived refinements
-  (`MembershipSubscription` for renewal automation, `clearedAt` for bank
-  reconciliation) not yet implemented.
+  (`clearedAt` on `Posting` for bank reconciliation, not yet surfaced in the UI).
+
+- **Dues** (`/dues`) — annual membership dues as a per-member schedule
+  (`MembershipSubscription`), not a hand-rolled renewal process — implements
+  `.claude/skills/erp-patterns/SKILL.md` §1. Enrolling a member raises its first
+  `DUES_INVOICE` journal entry immediately (debit `Assets:Receivable:Members`,
+  credit `Income:Dues`); renewing raises the next period's invoice and advances
+  `currentPeriodStart`/`currentPeriodEnd`, optionally at a new price; recording a
+  payment raises a `DUES_PAYMENT` entry that clears the receivable. A subscription
+  past `currentPeriodEnd + daysUntilDue` with money still owed shows as "Overdue" —
+  computed live, never auto-applied — and only an explicit "Mark lapsed" click sets
+  `MembershipSubscription.status` and `Member.status` to `LAPSED`; paying off a
+  lapsed member's full balance, or renewing, brings both back to `ACTIVE`. Each
+  `MembershipTierDefinition` carries an optional `defaultAnnualAmount` (set from
+  Hierarchy) that prefills the enrollment amount — editable per member at
+  enrollment or renewal, so a later tier price change never rewrites a past
+  subscription's amount. Same access rule as Accounts: any logged-in role
+  (`requireSession()`), since in practice a Treasurer, not just an Admin, runs this.
 
 - **Attendance** (`/attendance`, `/attendance/branches`, `/attendance/[meetingId]`) —
   geofenced meeting check-in, for activity monitoring only (explicitly **not** payroll).
@@ -164,9 +180,12 @@ git history if you need the original, scaffold-only version:
   "Lifetime Member" tier), not as fixed system values.
 
 Explicitly deprioritized: payment gateway integration (dues/expenses are recorded
-manually in the ledger). Still future work, not yet built: member self-service login,
-CSV/Excel import of the existing member list, automated dues renewal via a
-`MembershipSubscription` schedule.
+manually in the ledger, dues payments included — Dues records them against the
+ledger, it doesn't collect them). Still future work, not yet built: member
+self-service login, CSV/Excel import of the existing member list, and an actual
+scheduled job to auto-flag lapsed members (today's `markLapsed()` is a Treasurer's
+explicit click, by design — see Dues above — not a cron task, since there's no
+background job runner in this app yet).
 
 ## Known gotchas (this sandbox specifically)
 
