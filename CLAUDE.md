@@ -198,7 +198,10 @@ git history if you need the original, scaffold-only version:
   (`src/lib/geo.ts`, Haversine) from the raw coordinates the browser reports — the
   client never gets to assert "I'm in range" on its own. `AttendanceCheckIn` has a
   `@@unique([meetingId, memberId])` so the UI simply drops an already-checked-in member
-  from the picker rather than erroring.
+  from the picker rather than erroring. Each meeting's detail page can export its
+  check-ins to CSV (`/attendance/[meetingId]/export`: member, checked-in time, distance
+  from venue) — an attendance register for AGM minutes or a quorum record, same Route
+  Handler pattern as the other CSV exports.
 
 - **Hierarchy** (`/hierarchy`) — every org's committee-role list (President, Vice
   President, Secretary, Treasurer, Committee Member, Board Advisor) and membership-tier

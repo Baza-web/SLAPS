@@ -26,7 +26,8 @@ Association of Administrative & Professional Secretaries.
   glance, not just on the Dues page itself; CSV export of every subscription (period,
   amount, status, overdue) for the AGM's membership report.
 - **Attendance** — geofenced meeting check-in for activity monitoring (not payroll); Admin
-  sets up venues and meetings, anyone logged in can check a member in.
+  sets up venues and meetings, anyone logged in can check a member in; each meeting's
+  check-ins export to CSV as an attendance register.
 - **Hierarchy** — each association's committee-role list and membership-tier list are
   editable, not fixed: rename, reorder, add, or remove them (e.g. add a "Lifetime
   Member" tier), Admin/Super Admin only.

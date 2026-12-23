@@ -45,9 +45,16 @@ export default async function MeetingPage({
         title={meeting.title}
         description={`${meeting.branch.name} · ${meeting.startsAt.toLocaleString()}`}
         action={
-          <Link href="/attendance">
-            <Button variant="secondary">← Attendance</Button>
-          </Link>
+          <div className="flex gap-2">
+            {meeting.checkIns.length > 0 && (
+              <a href={`/attendance/${meeting.id}/export`}>
+                <Button variant="secondary">Export CSV</Button>
+              </a>
+            )}
+            <Link href="/attendance">
+              <Button variant="secondary">← Attendance</Button>
+            </Link>
+          </div>
         }
       />
 
