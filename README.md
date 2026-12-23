@@ -71,7 +71,7 @@ Association of Administrative & Professional Secretaries.
   your own association's profile is Admin/Super Admin; posting announcements or
   Congress history is Super Admin only, same rule as Platform below. "Print / Save as
   PDF" produces a clean Congress booklet or reference document.
-- **QR codes** — a Member profile, Event, Group, and Attendance meeting each carry a
+- **QR codes** — a Member profile, Event, Group, Project, and Attendance meeting each carry a
   "Scan for quick access" QR code linking straight to that record — handy on a printed
   roster, name badge, or venue sign. Every scan (and every plain link open, logged in or
   not) is recorded and shown on the Dashboard's "Recent QR activity" card, visible to

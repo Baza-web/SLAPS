@@ -32,6 +32,10 @@ const DESTINATIONS: Record<
     find: async (id) => db.meeting.findUnique({ where: { id }, select: { organizationId: true, title: true } }).then((m) => (m ? { organizationId: m.organizationId, label: m.title } : null)),
     path: (id) => `/attendance/${id}`,
   },
+  PROJECT: {
+    find: async (id) => db.project.findUnique({ where: { id }, select: { organizationId: true, name: true } }).then((p) => (p ? { organizationId: p.organizationId, label: p.name } : null)),
+    path: (id) => `/projects/${id}`,
+  },
 };
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ kind: string; id: string }> }) {

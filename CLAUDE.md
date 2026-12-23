@@ -449,8 +449,8 @@ the members currently shown, for circulating a subset (e.g. one tier) at an AGM.
 
 ## QR Codes
 
-Four single-record detail pages — a Member profile, an Event, a Group, and an
-Attendance meeting — carry a "Scan for quick access" QR code (`src/components/qr-card.tsx`,
+Five single-record detail pages — a Member profile, an Event, a Group, a Project, and
+an Attendance meeting — carry a "Scan for quick access" QR code (`src/components/qr-card.tsx`,
 an async Server Component; `src/lib/qr.ts` generates the PNG data URL and derives the
 app's own origin from the current request's `Host` header via `next/headers`, rather
 than a fixed env var, so the encoded URL is always correct wherever the app is actually
@@ -484,12 +484,25 @@ against a nonexistent id, and against an unrecognized `kind`, were both confirme
 redirect safely to `/dashboard` with no `QrScan` row created — no error page, no
 information disclosed about why.
 
+Adding a QR code to another single-record page is four edits, all keyed on
+`QrTargetKind`: the enum value in `prisma/schema.prisma` (plus an
+`ALTER TYPE ... ADD VALUE` migration), an entry in `DESTINATIONS` in the tracking
+route, the `kind` union and `KIND_LABEL` in `qr-card.tsx`, and `QR_PATH`/`QR_NOUN` on
+the Dashboard — Project was added this way after the original four. Only add one for
+a page that is `requireSession()`-readable: `/presidency/[termId]` was deliberately
+skipped because it is an admin-only edit form, so most people scanning it would get a
+404.
+
 ## Known gotchas (this sandbox specifically)
 
 - `prisma migrate dev` doesn't work non-interactively here. Use
   `prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script`
   to generate migration SQL, apply with `psql` (or `prisma db push` for quick local
   iteration), then `prisma migrate resolve --applied <name>`.
+- Postgres does not restart with the container. If a Playwright run times out or
+  `curl localhost:3000` returns nothing, check `pg_isready -h localhost` first, and
+  bring it back with `pg_ctlcluster 16 main start` before restarting `npm run dev` —
+  the data directory survives the restart, only the processes don't.
 - Server actions invoked directly from a client component (not via a `<form>`, e.g.
   `StatusSelect`/`AssigneeSelect`) need `startTransition` — see
   `src/components/status-select.tsx` for the pattern.

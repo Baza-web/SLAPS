@@ -1,10 +1,11 @@
 import { qrDataUrl, baseUrl } from "@/lib/qr";
 
-const KIND_LABEL: Record<"MEMBER" | "EVENT" | "GROUP" | "MEETING", string> = {
+const KIND_LABEL: Record<"MEMBER" | "EVENT" | "GROUP" | "MEETING" | "PROJECT", string> = {
   MEMBER: "member profile",
   EVENT: "event",
   GROUP: "group roster",
   MEETING: "meeting check-in",
+  PROJECT: "project",
 };
 
 // An async Server Component (not a client component — qrDataUrl needs the
@@ -12,7 +13,7 @@ const KIND_LABEL: Record<"MEMBER" | "EVENT" | "GROUP" | "MEETING", string> = {
 // once, server-side, as a data URL with no client JS). Shown both on-screen
 // (so staff can hold a tablet up to someone) and in print (so a paper roster,
 // badge, or venue sign can be scanned to open the live record).
-export async function QrCard({ kind, id }: { kind: "MEMBER" | "EVENT" | "GROUP" | "MEETING"; id: string }) {
+export async function QrCard({ kind, id }: { kind: "MEMBER" | "EVENT" | "GROUP" | "MEETING" | "PROJECT"; id: string }) {
   const origin = await baseUrl();
   const scanUrl = `${origin}/qr/${kind}/${id}`;
   const dataUrl = await qrDataUrl(scanUrl);

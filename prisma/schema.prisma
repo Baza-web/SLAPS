@@ -616,6 +616,7 @@ enum QrTargetKind {
   EVENT
   GROUP
   MEETING
+  PROJECT
 }
 
 // One row per scan of a QR code this app generated (or a direct visit to its

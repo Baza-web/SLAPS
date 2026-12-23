@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button } from "@/components/ui";
+import { QrCard } from "@/components/qr-card";
 import { StatusSelect } from "@/components/status-select";
 import { TaskTable } from "@/components/task-table";
 import { AddTaskForm } from "@/components/add-task-form";
@@ -54,6 +55,10 @@ export default async function ProjectDetailPage({
       {project.event && (
         <Badge tone="blue">Part of event: {project.event.name}</Badge>
       )}
+
+      <Card className="p-5">
+        <QrCard kind="PROJECT" id={project.id} />
+      </Card>
 
       <Card className="p-5">
         <h2 className="text-sm font-semibold text-slate-900">Tasks</h2>

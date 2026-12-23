@@ -13,6 +13,7 @@ const QR_PATH: Record<string, (id: string) => string> = {
   EVENT: (id) => `/events/${id}`,
   GROUP: (id) => `/groups/${id}`,
   MEETING: (id) => `/attendance/${id}`,
+  PROJECT: (id) => `/projects/${id}`,
 };
 
 const QR_NOUN: Record<string, string> = {
@@ -20,6 +21,7 @@ const QR_NOUN: Record<string, string> = {
   EVENT: "event",
   GROUP: "group",
   MEETING: "meeting",
+  PROJECT: "project",
 };
 
 export default async function DashboardPage() {
