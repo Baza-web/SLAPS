@@ -20,6 +20,8 @@ export default async function DashboardPage() {
     upcomingEvents,
     accountSums,
     overdue,
+    overdueTaskCount,
+    overdueTasks,
   ] = await Promise.all([
     db.member.count({ where: { organizationId: orgId } }),
     db.member.count({ where: { organizationId: orgId, status: "ACTIVE" } }),
@@ -36,6 +38,13 @@ export default async function DashboardPage() {
       where: { organizationId: orgId, account: { code: { startsWith: "Assets:Receivable" } } },
     }),
     overdueDuesSummary(orgId),
+    db.task.count({ where: { organizationId: orgId, status: { not: "DONE" }, dueDate: { lt: new Date() } } }),
+    db.task.findMany({
+      where: { organizationId: orgId, status: { not: "DONE" }, dueDate: { lt: new Date() } },
+      orderBy: { dueDate: "asc" },
+      include: { assignee: true },
+      take: 5,
+    }),
   ]);
 
   const outstandingDues = accountSums.reduce((sum, s) => sum + Number(s._sum.amount ?? 0), 0);
@@ -113,6 +122,33 @@ export default async function DashboardPage() {
               </ul>
               <Link href="/dues" className="mt-3 inline-block text-sm text-brand-700">
                 Go to Dues →
+              </Link>
+            </>
+          )}
+        </Card>
+
+        <Card className="p-5 lg:col-span-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-slate-900">Overdue tasks</h2>
+            {overdueTaskCount > 0 && <Badge tone="amber">{overdueTaskCount}</Badge>}
+          </div>
+          {overdueTaskCount === 0 ? (
+            <p className="mt-2 text-sm text-slate-500">Nothing overdue right now.</p>
+          ) : (
+            <>
+              <ul className="mt-3 divide-y divide-slate-100">
+                {overdueTasks.map((t) => (
+                  <li key={t.id} className="flex items-center justify-between py-2 text-sm">
+                    <div>
+                      <p className="font-medium text-slate-800">{t.title}</p>
+                      <p className="text-xs text-slate-500">{t.assignee ? t.assignee.name : "Unassigned"}</p>
+                    </div>
+                    <span className="font-medium text-red-600">Due {t.dueDate!.toLocaleDateString()}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/tasks" className="mt-3 inline-block text-sm text-brand-700">
+                Go to Tasks →
               </Link>
             </>
           )}

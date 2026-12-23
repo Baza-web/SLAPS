@@ -37,7 +37,13 @@ export function TaskTable({
             <td className="py-2 pr-3">
               <p className="font-medium text-slate-800">{t.title}</p>
               {t.dueDate && (
-                <p className="text-xs text-slate-400">Due {t.dueDate.toLocaleDateString()}</p>
+                <p
+                  className={`text-xs ${
+                    t.status !== "DONE" && t.dueDate < new Date() ? "font-medium text-red-600" : "text-slate-400"
+                  }`}
+                >
+                  {t.status !== "DONE" && t.dueDate < new Date() ? "Overdue — " : ""}Due {t.dueDate.toLocaleDateString()}
+                </p>
               )}
             </td>
             {showContext && (

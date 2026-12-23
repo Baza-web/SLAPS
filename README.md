@@ -18,7 +18,8 @@ Association of Administrative & Professional Secretaries.
   Save as PDF" for an anniversary booklet.
 - **Groups** — organize members into working groups.
 - **Projects & Tasks** — plan work, assign it to members, track status; the All Tasks
-  view filters by status and assignee.
+  view filters by status and assignee, and flags a task past its due date in red; the
+  Dashboard has a matching "Overdue tasks" card.
 - **Events** — AGM/Members' Day/CSR events, with projects and tasks organized under them.
 - **Accounts** — full double-entry ledger: editable chart of accounts, journal entries, trial
   balance, Statement of Financial Position (Balance Sheet), and Income & Expenditure Statement;

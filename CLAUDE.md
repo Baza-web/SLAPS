@@ -147,7 +147,10 @@ git history if you need the original, scaffold-only version:
   `/tasks` (every task across every project/event, in one place) has status and
   assignee filters — same plain-GET-form-from-`searchParams` pattern as Members'
   search, since a flat list with no narrowing becomes unusable fast once there are
-  more than a handful of projects running.
+  more than a handful of projects running. A task past its `dueDate` and not yet
+  `DONE` shows "Overdue — Due <date>" in red (`TaskTable`, computed live from
+  `dueDate < now`, same "never a stored flag" rule as Dues overdue) — the Dashboard
+  has a matching "Overdue tasks" card (count + the 5 most overdue, with assignee).
 - **Events** (`/events`) — AGM/Members' Day/CSR event records, with projects and
   tasks organized under them.
 - **Accounts** (`/accounts`, `/accounts/entries`, `/accounts/balance-sheet`,
