@@ -182,10 +182,20 @@ git history if you need the original, scaffold-only version:
 Explicitly deprioritized: payment gateway integration (dues/expenses are recorded
 manually in the ledger, dues payments included — Dues records them against the
 ledger, it doesn't collect them). Still future work, not yet built: member
-self-service login, CSV/Excel import of the existing member list, and an actual
-scheduled job to auto-flag lapsed members (today's `markLapsed()` is a Treasurer's
-explicit click, by design — see Dues above — not a cron task, since there's no
-background job runner in this app yet).
+self-service login, and an actual scheduled job to auto-flag lapsed members
+(today's `markLapsed()` is a Treasurer's explicit click, by design — see Dues
+above — not a cron task, since there's no background job runner in this app yet).
+
+CSV import of an existing member list (`/members/import`) is built: upload a CSV
+with a `name` column required and `email`/`phone`/`address`/`jobTitle`/`tier`/
+`status` optional (`src/lib/csv.ts` is a small dependency-free parser, not a new
+npm package, since the format needed is narrow). It's row-tolerant by design, not
+all-or-nothing: a row missing a name, or whose email already exists in the
+directory or earlier in the same file, is skipped and reported, not thrown as an
+error that aborts the whole file; an unmatched `tier` name falls back to the
+lowest-rank tier and is reported as a warning (the row is still created). Same
+access rule as adding one member by hand (`requireSession()`), verified directly
+as `COMMITTEE` too.
 
 ## Known gotchas (this sandbox specifically)
 
