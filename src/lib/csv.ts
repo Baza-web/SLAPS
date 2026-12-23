@@ -45,3 +45,16 @@ export function parseCsv(text: string): string[][] {
 
   return rows.filter((r) => !(r.length === 1 && r[0].trim() === ""));
 }
+
+// The export-side counterpart: quotes a field only when it needs it (contains
+// a comma, quote, or newline), so a plain CSV stays readable unquoted.
+function csvField(value: string): string {
+  if (/[",\n]/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
+export function stringifyCsv(rows: string[][]): string {
+  return rows.map((row) => row.map(csvField).join(",")).join("\r\n") + "\r\n";
+}

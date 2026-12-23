@@ -20,6 +20,9 @@ export default async function MembersPage() {
         description={`${members.length} member${members.length === 1 ? "" : "s"} in the directory`}
         action={
           <div className="flex gap-2">
+            <a href="/members/export">
+              <Button variant="secondary">Export CSV</Button>
+            </a>
             <Link href="/members/import">
               <Button variant="secondary">Import CSV</Button>
             </Link>

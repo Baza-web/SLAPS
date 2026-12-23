@@ -250,6 +250,12 @@ lowest-rank tier and is reported as a warning (the row is still created). Same
 access rule as adding one member by hand (`requireSession()`), verified directly
 as `COMMITTEE` too.
 
+The reverse direction, `/members/export`, is a Route Handler (not a server action —
+Next's `next/navigation` `redirect()` isn't meant for that context, so its own session
+check calls `getSession()`/`NextResponse.redirect()` directly instead of
+`requireSession()`) that streams the directory back out as a CSV with the exact same
+columns, so a round trip (export, edit in a spreadsheet, re-import) needs no reshaping.
+
 ## Known gotchas (this sandbox specifically)
 
 - `prisma migrate dev` doesn't work non-interactively here. Use
