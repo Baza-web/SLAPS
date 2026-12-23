@@ -43,7 +43,9 @@ Association of Administrative & Professional Secretaries.
   (clears the receivable), and mark a member lapsed once overdue — all posting straight to
   the ledger above. The Dashboard surfaces an "Overdue dues" summary so it's visible at a
   glance, not just on the Dues page itself; CSV export of every subscription (period,
-  amount, status, overdue) for the AGM's membership report.
+  amount, status, overdue) for the AGM's membership report. A member who owes money on
+  the ledger but isn't enrolled in a subscription (e.g. a manual journal entry) shows
+  on its own "Owing, but not enrolled" list, rather than being invisible.
 - **Expenses** — reimbursable expense claims: any logged-in role submits one against an
   Expense account; Admin/Super Admin/Treasurer approves (never their own claim), then
   marks it paid, which posts a balanced journal entry debiting the Expense account and

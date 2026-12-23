@@ -317,7 +317,14 @@ git history if you need the original, scaffold-only version:
   every subscription (member, tier, status, period dates, annual amount, outstanding
   balance, overdue flag) to CSV — distinct from the ledger-based `/accounts/export`,
   since this is the per-member renewal schedule the AGM's membership report needs, not
-  the books themselves.
+  the books themselves. The page's own Subscriptions list only ever covered members
+  *with* a `MembershipSubscription` row, which silently hid a real debt for a member
+  who owes money on the ledger but has no subscription (e.g. a manually entered
+  journal entry) — the Dashboard's aggregate total and the Member detail page's Dues
+  card both already accounted for this money, but the Dues page itself didn't show
+  *who* it was. A new "Owing, but not enrolled in dues" card closes that gap: every
+  such member, by name and amount, computed from the same receivable-postings query
+  the page already runs — never a stored flag.
 
 - **Expenses** (`/expenses`) — a staff member's reimbursable expense claim, ERPNext's
   Expense Claim pattern (`.claude/skills/erp-patterns/SKILL.md`): a structured front

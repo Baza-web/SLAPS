@@ -64,6 +64,12 @@ export default async function DuesPage({
   const unenrolled = members.filter((m) => !m.membershipSubscription);
   const enrolled = members.filter((m) => m.membershipSubscription);
   const payable = enrolled.filter((m) => (outstandingByMember.get(m.id) ?? 0) > 0);
+  // A receivable posting (e.g. a manually entered journal entry) can leave a
+  // member owing money on the ledger with no MembershipSubscription row at
+  // all — never hidden just because the subscription-based list above has
+  // nothing to show for them (same reasoning as the Member detail page's
+  // Dues card).
+  const unenrolledOwing = unenrolled.filter((m) => (outstandingByMember.get(m.id) ?? 0) > 0);
 
   const now = Date.now();
 
@@ -85,6 +91,26 @@ export default async function DuesPage({
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {ERROR_MESSAGE[error] ?? "Something went wrong."}
         </div>
+      )}
+
+      {unenrolledOwing.length > 0 && (
+        <Card className="p-5">
+          <h2 className="text-sm font-semibold text-slate-900">Owing, but not enrolled in dues</h2>
+          <p className="mt-1 text-xs text-slate-500">
+            Money owed on the ledger (e.g. a manually entered journal entry) with no dues subscription behind
+            it — enroll them below to start tracking this as a proper schedule, or leave it as a one-off entry.
+          </p>
+          <ul className="mt-3 divide-y divide-slate-100">
+            {unenrolledOwing.map((m) => (
+              <li key={m.id} className="flex items-center justify-between py-2 text-sm">
+                <Link href={`/members/${m.id}`} className="font-medium text-brand-700">
+                  {m.name}
+                </Link>
+                <span className="font-medium text-red-600">Rs. {fmt(outstandingByMember.get(m.id) ?? 0)}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
 
       {unenrolled.length > 0 && (
