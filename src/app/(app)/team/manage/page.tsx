@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { requireSession } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, Field, inputClass } from "@/components/ui";
 import { createTerm, assignRole, removeRole, closeTerm } from "../actions";
 
@@ -9,7 +9,7 @@ export default async function ManageTeamPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
-  const session = await requireSession();
+  const session = await requireAdmin();
   const [terms, members, roleDefinitions] = await Promise.all([
     db.committeeTerm.findMany({
       where: { organizationId: session.organizationId },

@@ -36,6 +36,7 @@ function Avatar({ name, photoUrl, size = 48 }: { name: string; photoUrl?: string
 
 export default async function TeamPage() {
   const session = await requireSession();
+  const canManage = session.role === "ADMIN" || session.role === "SUPER_ADMIN";
   const current =
     (await db.committeeTerm.findFirst({
       where: { endDate: null, organizationId: session.organizationId },
@@ -65,9 +66,11 @@ export default async function TeamPage() {
         description={current ? `AGM ${current.agmNumber} Executive Committee & Board of Advisors` : undefined}
         action={
           <div className="flex gap-2">
-            <Link href="/team/manage" className="print:hidden">
-              <Button variant="secondary">Manage roles</Button>
-            </Link>
+            {canManage && (
+              <Link href="/team/manage" className="print:hidden">
+                <Button variant="secondary">Manage roles</Button>
+              </Link>
+            )}
             <PrintButton />
           </div>
         }

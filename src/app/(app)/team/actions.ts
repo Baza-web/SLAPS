@@ -3,12 +3,12 @@
 import { redirect, notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { requireSession } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { req, date, str } from "@/lib/form";
 import { isUniqueConstraintError } from "@/lib/db-errors";
 
 export async function createTerm(formData: FormData) {
-  const session = await requireSession();
+  const session = await requireAdmin();
   const agmNumber = Number(req(formData.get("agmNumber")));
   const startDate = date(formData.get("startDate"));
   if (!agmNumber || !startDate) redirect("/team/manage?error=1");
@@ -33,7 +33,7 @@ export async function createTerm(formData: FormData) {
 }
 
 export async function closeTerm(termId: string, formData: FormData) {
-  const session = await requireSession();
+  const session = await requireAdmin();
   const endDate = date(formData.get("endDate")) ?? new Date();
   await db.committeeTerm.updateMany({
     where: { id: termId, organizationId: session.organizationId },
@@ -45,7 +45,7 @@ export async function closeTerm(termId: string, formData: FormData) {
 }
 
 export async function assignRole(formData: FormData) {
-  const session = await requireSession();
+  const session = await requireAdmin();
   const termId = req(formData.get("termId"));
   const memberId = req(formData.get("memberId"));
   const roleDefinitionId = req(formData.get("roleDefinitionId"));
@@ -72,7 +72,7 @@ export async function assignRole(formData: FormData) {
 }
 
 export async function removeRole(roleId: string) {
-  const session = await requireSession();
+  const session = await requireAdmin();
   await db.committeeRole.deleteMany({ where: { id: roleId, organizationId: session.organizationId } });
   revalidatePath("/team");
   revalidatePath("/team/manage");

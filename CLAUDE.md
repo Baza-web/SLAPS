@@ -130,6 +130,18 @@ git history if you need the original, scaffold-only version:
   Board of Advisors, President featured; term/role management. `/team` also has a
   "Print / Save as PDF" button (same `PrintButton` component and `@media print`
   stylesheet as the Accounts reports) for a notice-board or AGM-booklet roster.
+  `/team/manage` (create/close AGM terms, assign/remove committee roles) is
+  `requireAdmin()`-gated — the same rule as Presidency and Hierarchy on this exact
+  underlying `CommitteeTerm`/`CommitteeRole` data. This was previously `requireSession()`
+  (any logged-in role), a real privilege-escalation bug caught by this session's own
+  "verify every route's access control directly" discipline: a plain `COMMITTEE` login
+  could open `/team/manage` and assign itself the `isPresident`-flagged role, completely
+  bypassing Presidency's documented admin-only restriction on the same data. Fixed by
+  switching the page and all four actions (`createTerm`/`closeTerm`/`assignRole`/
+  `removeRole` in `src/app/(app)/team/actions.ts`) to `requireAdmin()`, and hiding the
+  "Manage roles" link on `/team` for non-admins (defense in depth — the server-side
+  check is what actually blocks it, verified with a direct `COMMITTEE`-role request
+  returning 404, not inferred from the hidden link).
 - **Presidency** (`/presidency`, `/presidency/[termId]`) — every President by AGM term,
   read by everyone, add/edit/delete restricted to `ADMIN`/`SUPER_ADMIN` (`requireAdmin()`
   in `src/lib/auth.ts`, verified directly as `TREASURER`/`COMMITTEE` too, not inferred
