@@ -259,6 +259,9 @@ git history if you need the original, scaffold-only version:
   claimed Expense account and credits whichever Cash/Bank account the Treasurer picks
   it was actually paid from — the same `db.$transaction` + `Posting.createMany`
   pattern as Dues' invoice/payment entries. `REJECTED` is terminal and posts nothing.
+  `/expenses/export` streams every claim (submitter, account, amount, expense date,
+  status, reviewer, review note, paid date) to CSV, same Route Handler pattern as the
+  other exports — the Treasurer's expense register for the AGM's financial report.
 
 - **Attendance** (`/attendance`, `/attendance/branches`, `/attendance/[meetingId]`) —
   geofenced meeting check-in, for activity monitoring only (explicitly **not** payroll).

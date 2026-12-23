@@ -43,7 +43,8 @@ Association of Administrative & Professional Secretaries.
 - **Expenses** — reimbursable expense claims: any logged-in role submits one against an
   Expense account; Admin/Super Admin/Treasurer approves (never their own claim), then
   marks it paid, which posts a balanced journal entry debiting the Expense account and
-  crediting the Cash/Bank account it was paid from.
+  crediting the Cash/Bank account it was paid from. CSV export of every claim for the
+  AGM's financial report.
 - **Attendance** — geofenced meeting check-in for activity monitoring (not payroll); Admin
   sets up venues and meetings, anyone logged in can check a member in; each meeting's
   check-ins export to CSV as an attendance register.

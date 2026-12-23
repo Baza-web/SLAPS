@@ -38,6 +38,11 @@ export default async function ExpensesPage({
       <PageHeader
         title="Expenses"
         description="Submit a reimbursable expense; an Admin or Treasurer approves it, then marks it paid."
+        action={
+          <a href="/expenses/export">
+            <Button variant="secondary">Export CSV</Button>
+          </a>
+        }
       />
 
       {error && (
