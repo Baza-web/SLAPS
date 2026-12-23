@@ -23,6 +23,7 @@ export default async function DashboardPage() {
     overdueTaskCount,
     overdueTasks,
     pendingExpenses,
+    announcements,
   ] = await Promise.all([
     db.member.count({ where: { organizationId: orgId } }),
     db.member.count({ where: { organizationId: orgId, status: "ACTIVE" } }),
@@ -51,6 +52,7 @@ export default async function DashboardPage() {
       orderBy: { expenseDate: "asc" },
       include: { submittedBy: true },
     }),
+    db.federationAnnouncement.findMany({ orderBy: { createdAt: "desc" }, take: 3 }),
   ]);
 
   const outstandingDues = accountSums.reduce((sum, s) => sum + Number(s._sum.amount ?? 0), 0);
@@ -192,6 +194,25 @@ export default async function DashboardPage() {
               </Link>
             </>
           )}
+        </Card>
+
+        <Card className="p-5 lg:col-span-2">
+          <h2 className="text-sm font-semibold text-slate-900">ASA Federation</h2>
+          {announcements.length === 0 ? (
+            <p className="mt-2 text-sm text-slate-500">No announcements from ASA right now.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-slate-100">
+              {announcements.map((a) => (
+                <li key={a.id} className="py-2 text-sm">
+                  <p className="font-medium text-slate-800">{a.title}</p>
+                  <p className="text-xs text-slate-500">{a.createdAt.toLocaleDateString()}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link href="/federation" className="mt-3 inline-block text-sm text-brand-700">
+            Go to ASA Federation →
+          </Link>
         </Card>
       </div>
     </div>

@@ -111,6 +111,11 @@ them, not kept inside one tenant:
   `requireSuperAdmin()`-gated, same rule and same reasoning as `/platform`: this is
   federation-wide content, not one tenant's.
 
+The Dashboard has a matching "ASA Federation" card showing the 3 latest announcements
+(title + date, no admin forms) and a link to `/federation` — same "surface it where
+people already look" reasoning as the Overdue dues/Overdue tasks/Pending expense
+claims cards.
+
 `/federation` itself is `requireSession()` — any logged-in role can read the directory,
 Congress history, and announcements, since none of it is sensitive; only the edit/post
 forms are conditionally rendered (and, more importantly, server-side gated) for
