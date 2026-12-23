@@ -27,6 +27,9 @@ Association of Administrative & Professional Secretaries.
   login from the staff app above: an Admin generates a one-time invite link from a
   member's profile, the member sets a password, and can then view/edit their own
   contact details and see their own dues status read-only — nothing else.
+- **Staff accounts** (`/users`, Admin/Super Admin only) — add a staff login, reset a
+  password, change a role, or remove an account; `/account` lets anyone change their
+  own password. Previously only possible via the seed script.
 
 Out of scope for now: public website content and payment gateway integration (dues
 and other transactions are recorded manually in the ledger).

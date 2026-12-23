@@ -97,6 +97,24 @@ once they are), and `nimmi@slaps.com` (`COMMITTEE`). Their passwords come from
 hardcoded in source; if one is unset, a random password is generated and printed once
 to the deploy log, never written to a file.
 
+## Staff Accounts
+
+Until this was built, the **only** way to create, reset the password of, or remove a
+staff `User` was `prisma/seed.ts` — there was no UI at all, which meant onboarding a
+new committee member's login, or recovering from a forgotten password, needed direct
+database access. `/users` (`requireAdmin()`, same rule as Hierarchy/Presidency) fixes
+that: an Admin/Super Admin can add a staff account (generates a random temporary
+password, shown once on screen — never emailed, since this app has no email-sending;
+the Admin shares it manually, the same way `MemberInvite` links are shared), reset an
+existing one's password the same way, change a user's role, and remove an account.
+Two safeguards, both re-checked server-side regardless of what the form claims: an
+Admin can only grant `ADMIN`/`TREASURER`/`COMMITTEE` — only a `SUPER_ADMIN` can grant
+`SUPER_ADMIN` — and an org can never be left with zero `ADMIN`/`SUPER_ADMIN` users
+(removing or demoting the last one is blocked, and a user can't remove their own
+account from this page, to prevent an accidental lockout). `/account` is the
+self-service counterpart (`requireSession()`, open to every role): change your own
+password, e.g. right after an Admin hands you a temporary one.
+
 ## Modules (current scope)
 
 Phase 0 was redefined from "scaffold only" to a working MVP across all of these — see

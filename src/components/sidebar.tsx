@@ -16,6 +16,7 @@ import {
   CrownIcon,
   MapPinLineIcon,
   SlidersHorizontalIcon,
+  UserGearIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { logout } from "@/app/(app)/actions";
 import type { SessionPayload } from "@/lib/auth";
@@ -35,6 +36,7 @@ const NAV = [
 
 const ADMIN_NAV = [
   { href: "/hierarchy", label: "Hierarchy", icon: SlidersHorizontalIcon },
+  { href: "/users", label: "Staff Accounts", icon: UserGearIcon },
 ] as const;
 
 const SUPER_ADMIN_NAV = [
@@ -85,10 +87,10 @@ export function Sidebar({ session }: { session: SessionPayload }) {
 
       <div className="border-t border-slate-200 p-3">
         <div className="flex items-center justify-between rounded-lg px-3 py-2">
-          <div className="min-w-0">
+          <Link href="/account" className="min-w-0 hover:opacity-80">
             <p className="truncate text-sm font-medium text-slate-900">{session.name}</p>
             <p className="truncate text-xs text-slate-500">{session.role}</p>
-          </div>
+          </Link>
           <form action={logout}>
             <button
               type="submit"
