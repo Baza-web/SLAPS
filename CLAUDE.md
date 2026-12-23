@@ -299,7 +299,9 @@ case-insensitive) plus tier and status filters — a plain GET form with no clie
 component, read server-side from `searchParams`, matching this app's existing
 server-component style rather than adding client-side state for it. Filtering narrows
 only what's displayed; CSV export always exports the full directory, not the current
-filter, so "export everything" stays unambiguous.
+filter, so "export everything" stays unambiguous. Same "Print / Save as PDF" button as
+Our Team, Presidency, and the Accounts reports — printing a filtered view prints only
+the members currently shown, for circulating a subset (e.g. one tier) at an AGM.
 
 ## Known gotchas (this sandbox specifically)
 

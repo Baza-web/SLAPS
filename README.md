@@ -9,7 +9,8 @@ Association of Administrative & Professional Secretaries.
   name, grouped by type with links straight to the record.
 - **Members** — directory, membership tier, status; search by name/email/job title plus
   tier and status filters; CSV import for an existing member list, and CSV export of the
-  current directory (same columns, so the two round-trip).
+  current directory (same columns, so the two round-trip); "Print / Save as PDF" for
+  AGM circulation (prints the current filtered view).
 - **Our Team** — current Executive Committee & Board of Advisors, President featured;
   "Print / Save as PDF" for a notice-board or AGM-booklet roster.
 - **Presidency** — every President by AGM term, with automatic Immediate Past

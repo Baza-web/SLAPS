@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, EmptyState, inputClass } from "@/components/ui";
+import { PrintButton } from "@/components/print-button";
 import type { MembershipStatus } from "@prisma/client";
 
 const STATUS_TONE = { ACTIVE: "green", LAPSED: "red", PENDING: "amber" } as const;
@@ -52,21 +53,26 @@ export default async function MembersPage({
         }
         action={
           <div className="flex gap-2">
-            <a href="/members/export">
+            <a href="/members/export" className="print:hidden">
               <Button variant="secondary">Export CSV</Button>
             </a>
-            <Link href="/members/import">
+            <Link href="/members/import" className="print:hidden">
               <Button variant="secondary">Import CSV</Button>
             </Link>
-            <Link href="/members/new">
+            <Link href="/members/new" className="print:hidden">
               <Button>+ Add member</Button>
             </Link>
+            <PrintButton />
           </div>
         }
       />
 
+      <p className="mb-4 hidden text-sm font-medium text-slate-700 print:block">
+        {session.organizationName}
+      </p>
+
       {totalCount > 0 && (
-        <form className="mb-4 flex flex-wrap items-end gap-3">
+        <form className="mb-4 flex flex-wrap items-end gap-3 print:hidden">
           <label className="block text-sm font-medium text-slate-700">
             Search
             <input
@@ -116,7 +122,7 @@ export default async function MembersPage({
           description={filtered ? "Try a different search or filter." : "Add the first member to start the directory."}
         />
       ) : (
-        <Card className="overflow-hidden">
+        <Card className="overflow-hidden print:border-0 print:shadow-none">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
