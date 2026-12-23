@@ -263,7 +263,11 @@ git history if you need the original, scaffold-only version:
   pattern as Dues' invoice/payment entries. `REJECTED` is terminal and posts nothing.
   `/expenses/export` streams every claim (submitter, account, amount, expense date,
   status, reviewer, review note, paid date) to CSV, same Route Handler pattern as the
-  other exports — the Treasurer's expense register for the AGM's financial report.
+  other exports — the Treasurer's expense register for the AGM's financial report. The
+  Dashboard has a matching "Pending expense claims" card (count, total, top 5 by
+  expense date) for claims still `PENDING` or `APPROVED` — the same "surface it where
+  people already look, not just on the module's own page" reasoning as the Overdue
+  dues/Overdue tasks cards.
 
 - **Attendance** (`/attendance`, `/attendance/branches`, `/attendance/[meetingId]`) —
   geofenced meeting check-in, for activity monitoring only (explicitly **not** payroll).

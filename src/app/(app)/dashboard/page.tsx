@@ -22,6 +22,7 @@ export default async function DashboardPage() {
     overdue,
     overdueTaskCount,
     overdueTasks,
+    pendingExpenses,
   ] = await Promise.all([
     db.member.count({ where: { organizationId: orgId } }),
     db.member.count({ where: { organizationId: orgId, status: "ACTIVE" } }),
@@ -45,9 +46,15 @@ export default async function DashboardPage() {
       include: { assignee: true },
       take: 5,
     }),
+    db.expenseClaim.findMany({
+      where: { organizationId: orgId, status: { in: ["PENDING", "APPROVED"] } },
+      orderBy: { expenseDate: "asc" },
+      include: { submittedBy: true },
+    }),
   ]);
 
   const outstandingDues = accountSums.reduce((sum, s) => sum + Number(s._sum.amount ?? 0), 0);
+  const pendingExpenseTotal = pendingExpenses.reduce((sum, c) => sum + Number(c.amount), 0);
 
   const stats = [
     { label: "Total members", value: memberCount, href: "/members" },
@@ -149,6 +156,39 @@ export default async function DashboardPage() {
               </ul>
               <Link href="/tasks" className="mt-3 inline-block text-sm text-brand-700">
                 Go to Tasks →
+              </Link>
+            </>
+          )}
+        </Card>
+
+        <Card className="p-5 lg:col-span-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-slate-900">Pending expense claims</h2>
+            {pendingExpenses.length > 0 && <Badge tone="amber">{pendingExpenses.length}</Badge>}
+          </div>
+          {pendingExpenses.length === 0 ? (
+            <p className="mt-2 text-sm text-slate-500">Nothing waiting on approval or payment.</p>
+          ) : (
+            <>
+              <p className="mt-1 text-xs text-slate-500">
+                Rs. {fmt(pendingExpenseTotal)} across {pendingExpenses.length} claim
+                {pendingExpenses.length === 1 ? "" : "s"} awaiting approval or payment.
+              </p>
+              <ul className="mt-3 divide-y divide-slate-100">
+                {pendingExpenses.slice(0, 5).map((c) => (
+                  <li key={c.id} className="flex items-center justify-between py-2 text-sm">
+                    <div>
+                      <p className="font-medium text-slate-800">{c.description}</p>
+                      <p className="text-xs text-slate-500">
+                        {c.submittedBy.name} · <Badge tone={c.status === "PENDING" ? "amber" : "blue"}>{c.status}</Badge>
+                      </p>
+                    </div>
+                    <span className="font-medium text-slate-700">Rs. {fmt(Number(c.amount))}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/expenses" className="mt-3 inline-block text-sm text-brand-700">
+                Go to Expenses →
               </Link>
             </>
           )}

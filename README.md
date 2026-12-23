@@ -44,7 +44,7 @@ Association of Administrative & Professional Secretaries.
   Expense account; Admin/Super Admin/Treasurer approves (never their own claim), then
   marks it paid, which posts a balanced journal entry debiting the Expense account and
   crediting the Cash/Bank account it was paid from. CSV export of every claim for the
-  AGM's financial report.
+  AGM's financial report; the Dashboard has a matching "Pending expense claims" card.
 - **Attendance** — geofenced meeting check-in for activity monitoring (not payroll); Admin
   sets up venues and meetings, anyone logged in can check a member in; each meeting's
   check-ins export to CSV as an attendance register.
