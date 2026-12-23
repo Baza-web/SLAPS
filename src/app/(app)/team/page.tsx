@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, EmptyState } from "@/components/ui";
+import { PrintButton } from "@/components/print-button";
 
 function Avatar({ name, photoUrl, size = 48 }: { name: string; photoUrl?: string | null; size?: number }) {
   if (photoUrl) {
@@ -63,11 +64,20 @@ export default async function TeamPage() {
         title="Our Team"
         description={current ? `AGM ${current.agmNumber} Executive Committee & Board of Advisors` : undefined}
         action={
-          <Link href="/team/manage">
-            <Button variant="secondary">Manage roles</Button>
-          </Link>
+          <div className="flex gap-2">
+            <Link href="/team/manage" className="print:hidden">
+              <Button variant="secondary">Manage roles</Button>
+            </Link>
+            <PrintButton />
+          </div>
         }
       />
+
+      {current && (
+        <p className="mb-4 hidden text-sm font-medium text-slate-700 print:block">
+          {session.organizationName}
+        </p>
+      )}
 
       {!current ? (
         <EmptyState

@@ -127,7 +127,9 @@ git history if you need the original, scaffold-only version:
   logged-in role, since finding a record is not a privileged action.
 - **Members** (`/members`) — directory CRUD.
 - **Our Team** (`/team`, `/team/manage`) — current AGM term's Executive Committee and
-  Board of Advisors, President featured; term/role management.
+  Board of Advisors, President featured; term/role management. `/team` also has a
+  "Print / Save as PDF" button (same `PrintButton` component and `@media print`
+  stylesheet as the Accounts reports) for a notice-board or AGM-booklet roster.
 - **Presidency** (`/presidency`, `/presidency/[termId]`) — every President by AGM term,
   read by everyone, add/edit/delete restricted to `ADMIN`/`SUPER_ADMIN` (`requireAdmin()`
   in `src/lib/auth.ts`, verified directly as `TREASURER`/`COMMITTEE` too, not inferred
