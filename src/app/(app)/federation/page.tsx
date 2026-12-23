@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, Field, inputClass, EmptyState } from "@/components/ui";
+import { PrintButton } from "@/components/print-button";
 import {
   updateOrgProfile,
   postAnnouncement,
@@ -38,7 +39,10 @@ export default async function FederationPage({
       <PageHeader
         title="ASA Federation"
         description="The Association of Secretaries and Administrative Professionals, Asia Pacific — every member association, in one place."
+        action={<PrintButton />}
       />
+
+      <p className="hidden text-sm font-medium text-slate-700 print:block">{session.organizationName}</p>
 
       {error && (
         <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -94,7 +98,7 @@ export default async function FederationPage({
       </Card>
 
       {isAdmin && (
-        <Card className="p-5">
+        <Card className="p-5 print:hidden">
           <h2 className="text-sm font-semibold text-slate-900">Your association&apos;s federation profile</h2>
           <p className="mt-1 text-xs text-slate-500">
             Shown to every other member association above — not your member directory, ledger, or any other
@@ -149,7 +153,7 @@ export default async function FederationPage({
                   </p>
                 </div>
                 {isSuperAdmin && (
-                  <form action={deleteCongress.bind(null, c.id)}>
+                  <form action={deleteCongress.bind(null, c.id)} className="print:hidden">
                     <Button type="submit" variant="ghost">
                       Delete
                     </Button>
@@ -163,7 +167,7 @@ export default async function FederationPage({
         {isSuperAdmin && (
           <form
             action={createCongress}
-            className="grid grid-cols-1 gap-3 border-t border-slate-100 p-5 sm:grid-cols-2 lg:grid-cols-3"
+            className="grid grid-cols-1 gap-3 border-t border-slate-100 p-5 sm:grid-cols-2 lg:grid-cols-3 print:hidden"
           >
             <Field label="Congress number">
               <input name="number" type="number" required className={inputClass} />
@@ -218,7 +222,7 @@ export default async function FederationPage({
                     </p>
                   </div>
                   {isSuperAdmin && (
-                    <form action={deleteAnnouncement.bind(null, a.id)}>
+                    <form action={deleteAnnouncement.bind(null, a.id)} className="print:hidden">
                       <Button type="submit" variant="ghost">
                         Delete
                       </Button>
@@ -231,7 +235,7 @@ export default async function FederationPage({
         )}
 
         {isSuperAdmin && (
-          <form action={postAnnouncement} className="space-y-3 border-t border-slate-100 p-5">
+          <form action={postAnnouncement} className="space-y-3 border-t border-slate-100 p-5 print:hidden">
             <Field label="Title">
               <input name="title" required className={inputClass} />
             </Field>

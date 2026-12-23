@@ -20,7 +20,7 @@ Association of Administrative & Professional Secretaries.
 - **Presidency** — every President by AGM term, with automatic Immediate Past
   President labeling; add/edit/delete restricted to Admin/Super Admin; "Print /
   Save as PDF" for an anniversary booklet.
-- **Groups** — organize members into working groups.
+- **Groups** — organize members into working groups; print a group's member roster.
 - **Projects & Tasks** — plan work, assign it to members, track status; filter projects
   by status; the All Tasks view filters by status and assignee, and flags a task past
   its due date in red; the Dashboard has a matching "Overdue tasks" card.
@@ -67,7 +67,8 @@ Association of Administrative & Professional Secretaries.
   directory of every member association's public profile (country, year joined ASA,
   website), ASA's real Congress history, and federation-wide announcements. Editing
   your own association's profile is Admin/Super Admin; posting announcements or
-  Congress history is Super Admin only, same rule as Platform below.
+  Congress history is Super Admin only, same rule as Platform below. "Print / Save as
+  PDF" produces a clean Congress booklet or reference document.
 
 Out of scope for now: public website content and payment gateway integration (dues
 and other transactions are recorded manually in the ledger).

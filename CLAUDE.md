@@ -111,6 +111,11 @@ them, not kept inside one tenant:
   `requireSuperAdmin()`-gated, same rule and same reasoning as `/platform`: this is
   federation-wide content, not one tenant's.
 
+`/federation` also has the same "Print / Save as PDF" button as the rest of the app
+(admin-only edit/post forms and delete buttons are `print:hidden`), for an actual ASA
+Congress booklet or reference document — the directory and Congress history print
+cleanly, with no admin controls.
+
 The Dashboard has a matching "ASA Federation" card showing the 3 latest announcements
 (title + date, no admin forms) and a link to `/federation` — same "surface it where
 people already look" reasoning as the Overdue dues/Overdue tasks/Pending expense
@@ -210,7 +215,10 @@ git history if you need the original, scaffold-only version:
   than a parallel one. Clicking a president opens their `/members/[id]` profile.
   Same "Print / Save as PDF" button as Our Team and the Accounts reports, for printing
   the full history (e.g. for an anniversary booklet).
-- **Groups** (`/groups`) — organize members into working groups/sub-committees.
+- **Groups** (`/groups`) — organize members into working groups/sub-committees. A
+  group's detail page has the same "Print / Save as PDF" button as Our Team,
+  Presidency, and Members — it was the one roster-style page in the codebase still
+  missing it, for printing a sub-committee's member list for a meeting.
 - **Projects & Tasks** (`/projects`, `/tasks`) — projects with tasks, assignment to a
   member, status/priority. A task can belong to a project, an event, or neither.
   `/tasks` (every task across every project/event, in one place) has status and
