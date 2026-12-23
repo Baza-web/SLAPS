@@ -14,7 +14,9 @@ Association of Administrative & Professional Secretaries.
 - **Projects & Tasks** — plan work, assign it to members, track status.
 - **Events** — AGM/Members' Day/CSR events, with projects and tasks organized under them.
 - **Accounts** — full double-entry ledger: editable chart of accounts, journal entries, trial
-  balance, Statement of Financial Position (Balance Sheet), and Income & Expenditure Statement.
+  balance, Statement of Financial Position (Balance Sheet), and Income & Expenditure Statement;
+  bank reconciliation (mark postings cleared); CSV export of the trial balance and any
+  account's general ledger, for an external auditor or the AGM's financial report.
 - **Dues** — annual membership dues as a schedule per member: enroll (raises the first
   invoice), renew (raises the next period's, optionally at a new price), record a payment
   (clears the receivable), and mark a member lapsed once overdue — all posting straight to

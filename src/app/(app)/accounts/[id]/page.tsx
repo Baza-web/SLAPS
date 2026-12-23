@@ -56,9 +56,14 @@ export default async function AccountDetailPage({
         title={account.name}
         description={account.code}
         action={
-          <Link href="/accounts">
-            <Button variant="secondary">← Chart of accounts</Button>
-          </Link>
+          <div className="flex gap-2">
+            <a href={`/accounts/${account.id}/export`}>
+              <Button variant="secondary">Export ledger</Button>
+            </a>
+            <Link href="/accounts">
+              <Button variant="secondary">← Chart of accounts</Button>
+            </Link>
+          </div>
         }
       />
 

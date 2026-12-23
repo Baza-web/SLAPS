@@ -150,7 +150,13 @@ git history if you need the original, scaffold-only version:
   Each account's general ledger (`/accounts/[id]`) has a per-posting "Mark
   cleared"/undo toggle (`Posting.clearedAt`) for bank reconciliation — a plain
   date the Treasurer sets by hand against a bank statement, never inferred,
-  with a running "N of M cleared" count at the top of the ledger.
+  with a running "N of M cleared" count at the top of the ledger. Both the
+  trial balance (`/accounts/export`) and any single account's general ledger
+  (`/accounts/[id]/export`, cleared dates included) export to CSV — the thing
+  an external auditor or the AGM's financial report actually wants, rather
+  than a screenshot of the page. Same Route Handler pattern as
+  `/members/export`: its own `getSession()`/`NextResponse.redirect()` check,
+  not `requireSession()`.
 
 - **Dues** (`/dues`) — annual membership dues as a per-member schedule
   (`MembershipSubscription`), not a hand-rolled renewal process — implements

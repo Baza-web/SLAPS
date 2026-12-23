@@ -59,9 +59,14 @@ export default async function AccountsPage({
         title="Chart of Accounts"
         description="The accounts behind every ledger entry, and the trial balance they roll up to."
         action={
-          <Link href="/accounts/entries">
-            <Button variant="secondary">Journal entries →</Button>
-          </Link>
+          <div className="flex gap-2">
+            <a href="/accounts/export">
+              <Button variant="secondary">Export trial balance</Button>
+            </a>
+            <Link href="/accounts/entries">
+              <Button variant="secondary">Journal entries →</Button>
+            </Link>
+          </div>
         }
       />
 
