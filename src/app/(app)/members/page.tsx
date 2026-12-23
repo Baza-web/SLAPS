@@ -1,23 +1,55 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
-import { PageHeader, Card, Badge, Button, EmptyState } from "@/components/ui";
+import { PageHeader, Card, Badge, Button, EmptyState, inputClass } from "@/components/ui";
+import type { MembershipStatus } from "@prisma/client";
 
 const STATUS_TONE = { ACTIVE: "green", LAPSED: "red", PENDING: "amber" } as const;
+const STATUS_OPTIONS: MembershipStatus[] = ["ACTIVE", "LAPSED", "PENDING"];
 
-export default async function MembersPage() {
+export default async function MembersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; tier?: string; status?: string }>;
+}) {
+  const { q, tier, status } = await searchParams;
   const session = await requireSession();
-  const members = await db.member.findMany({
-    where: { organizationId: session.organizationId },
-    include: { tier: true },
-    orderBy: { name: "asc" },
-  });
+
+  const [members, tiers, totalCount] = await Promise.all([
+    db.member.findMany({
+      where: {
+        organizationId: session.organizationId,
+        ...(q && {
+          OR: [
+            { name: { contains: q, mode: "insensitive" } },
+            { email: { contains: q, mode: "insensitive" } },
+            { jobTitle: { contains: q, mode: "insensitive" } },
+          ],
+        }),
+        ...(tier && { tierId: tier }),
+        ...(status && { status: status as MembershipStatus }),
+      },
+      include: { tier: true },
+      orderBy: { name: "asc" },
+    }),
+    db.membershipTierDefinition.findMany({
+      where: { organizationId: session.organizationId },
+      orderBy: { rank: "asc" },
+    }),
+    db.member.count({ where: { organizationId: session.organizationId } }),
+  ]);
+
+  const filtered = Boolean(q || tier || status);
 
   return (
     <div>
       <PageHeader
         title="Members"
-        description={`${members.length} member${members.length === 1 ? "" : "s"} in the directory`}
+        description={
+          filtered
+            ? `${members.length} of ${totalCount} member${totalCount === 1 ? "" : "s"} match`
+            : `${members.length} member${members.length === 1 ? "" : "s"} in the directory`
+        }
         action={
           <div className="flex gap-2">
             <a href="/members/export">
@@ -33,10 +65,55 @@ export default async function MembersPage() {
         }
       />
 
+      {totalCount > 0 && (
+        <form className="mb-4 flex flex-wrap items-end gap-3">
+          <label className="block text-sm font-medium text-slate-700">
+            Search
+            <input
+              type="text"
+              name="q"
+              defaultValue={q ?? ""}
+              placeholder="Name, email, or job title"
+              className={`${inputClass} w-64`}
+            />
+          </label>
+          <label className="block text-sm font-medium text-slate-700">
+            Tier
+            <select name="tier" defaultValue={tier ?? ""} className={inputClass}>
+              <option value="">All tiers</option>
+              {tiers.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm font-medium text-slate-700">
+            Status
+            <select name="status" defaultValue={status ?? ""} className={inputClass}>
+              <option value="">All statuses</option>
+              {STATUS_OPTIONS.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button type="submit" variant="secondary">
+            Filter
+          </Button>
+          {filtered && (
+            <Link href="/members" className="text-sm text-slate-500 hover:text-slate-800">
+              Clear
+            </Link>
+          )}
+        </form>
+      )}
+
       {members.length === 0 ? (
         <EmptyState
-          title="No members yet"
-          description="Add the first member to start the directory."
+          title={filtered ? "No members match" : "No members yet"}
+          description={filtered ? "Try a different search or filter." : "Add the first member to start the directory."}
         />
       ) : (
         <Card className="overflow-hidden">

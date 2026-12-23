@@ -262,6 +262,13 @@ check calls `getSession()`/`NextResponse.redirect()` directly instead of
 `requireSession()`) that streams the directory back out as a CSV with the exact same
 columns, so a round trip (export, edit in a spreadsheet, re-import) needs no reshaping.
 
+The directory itself (`/members`) has a search box (name/email/job title substring,
+case-insensitive) plus tier and status filters — a plain GET form with no client
+component, read server-side from `searchParams`, matching this app's existing
+server-component style rather than adding client-side state for it. Filtering narrows
+only what's displayed; CSV export always exports the full directory, not the current
+filter, so "export everything" stays unambiguous.
+
 ## Known gotchas (this sandbox specifically)
 
 - `prisma migrate dev` doesn't work non-interactively here. Use

@@ -5,8 +5,9 @@ Association of Administrative & Professional Secretaries.
 
 ## Modules
 
-- **Members** — directory, membership tier, status; CSV import for an existing member
-  list, and CSV export of the current directory (same columns, so the two round-trip).
+- **Members** — directory, membership tier, status; search by name/email/job title plus
+  tier and status filters; CSV import for an existing member list, and CSV export of the
+  current directory (same columns, so the two round-trip).
 - **Our Team** — current Executive Committee & Board of Advisors, President featured.
 - **Presidency** — every President by AGM term, with automatic Immediate Past
   President labeling; add/edit/delete restricted to Admin/Super Admin.
