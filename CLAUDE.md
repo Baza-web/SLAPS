@@ -152,7 +152,8 @@ git history if you need the original, scaffold-only version:
   `dueDate < now`, same "never a stored flag" rule as Dues overdue) — the Dashboard
   has a matching "Overdue tasks" card (count + the 5 most overdue, with assignee).
 - **Events** (`/events`) — AGM/Members' Day/CSR event records, with projects and
-  tasks organized under them.
+  tasks organized under them; a status filter (same plain-GET-form pattern as
+  Members/Tasks) as the list grows year over year.
 - **Accounts** (`/accounts`, `/accounts/entries`, `/accounts/balance-sheet`,
   `/accounts/income-statement`) — full double-entry ledger: editable chart of accounts
   (code/type lock once an account has postings, to protect past reports), balanced

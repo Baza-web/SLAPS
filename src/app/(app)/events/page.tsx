@@ -3,20 +3,42 @@ import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, Field, inputClass, EmptyState } from "@/components/ui";
 import { createEvent } from "./actions";
+import type { EventStatus } from "@prisma/client";
 
 const STATUS_TONE = { PLANNED: "slate", CONFIRMED: "green", COMPLETED: "blue", CANCELLED: "red" } as const;
+const STATUS_OPTIONS: EventStatus[] = ["PLANNED", "CONFIRMED", "COMPLETED", "CANCELLED"];
 
-export default async function EventsPage() {
+export default async function EventsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
+  const { status } = await searchParams;
   const session = await requireSession();
-  const events = await db.event.findMany({
-    where: { organizationId: session.organizationId },
-    orderBy: { eventDate: "desc" },
-    include: { _count: { select: { tasks: true, projects: true } } },
-  });
+  const [events, totalCount] = await Promise.all([
+    db.event.findMany({
+      where: {
+        organizationId: session.organizationId,
+        ...(status && { status: status as EventStatus }),
+      },
+      orderBy: { eventDate: "desc" },
+      include: { _count: { select: { tasks: true, projects: true } } },
+    }),
+    db.event.count({ where: { organizationId: session.organizationId } }),
+  ]);
+
+  const filtered = Boolean(status);
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Events" description="AGMs, Members' Day, CSR projects — plan and track them here." />
+      <PageHeader
+        title="Events"
+        description={
+          filtered
+            ? `${events.length} of ${totalCount} event${totalCount === 1 ? "" : "s"} match`
+            : "AGMs, Members' Day, CSR projects — plan and track them here."
+        }
+      />
 
       <Card className="p-5">
         <h2 className="text-sm font-semibold text-slate-900">New event</h2>
@@ -39,8 +61,32 @@ export default async function EventsPage() {
         </form>
       </Card>
 
+      {totalCount > 0 && (
+        <form className="flex flex-wrap items-end gap-3">
+          <label className="block text-sm font-medium text-slate-700">
+            Status
+            <select name="status" defaultValue={status ?? ""} className={inputClass}>
+              <option value="">All statuses</option>
+              {STATUS_OPTIONS.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button type="submit" variant="secondary">
+            Filter
+          </Button>
+          {filtered && (
+            <Link href="/events" className="text-sm text-slate-500 hover:text-slate-800">
+              Clear
+            </Link>
+          )}
+        </form>
+      )}
+
       {events.length === 0 ? (
-        <EmptyState title="No events yet" />
+        <EmptyState title={filtered ? "No events match" : "No events yet"} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((e) => (
