@@ -135,6 +135,10 @@ git history if you need the original, scaffold-only version:
 - **Groups** (`/groups`) — organize members into working groups/sub-committees.
 - **Projects & Tasks** (`/projects`, `/tasks`) — projects with tasks, assignment to a
   member, status/priority. A task can belong to a project, an event, or neither.
+  `/tasks` (every task across every project/event, in one place) has status and
+  assignee filters — same plain-GET-form-from-`searchParams` pattern as Members'
+  search, since a flat list with no narrowing becomes unusable fast once there are
+  more than a handful of projects running.
 - **Events** (`/events`) — AGM/Members' Day/CSR event records, with projects and
   tasks organized under them.
 - **Accounts** (`/accounts`, `/accounts/entries`, `/accounts/balance-sheet`,
