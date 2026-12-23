@@ -229,6 +229,21 @@ git history if you need the original, scaffold-only version:
   since this is the per-member renewal schedule the AGM's membership report needs, not
   the books themselves.
 
+- **Expenses** (`/expenses`) — a staff member's reimbursable expense claim, ERPNext's
+  Expense Claim pattern (`.claude/skills/erp-patterns/SKILL.md`): a structured front
+  door onto the ledger for "I paid for this, reimburse me," distinct from the raw
+  double-entry form at `/accounts/entries/new`. Any logged-in role can submit a claim
+  against an Expense account (`requireSession()`, same as Accounts/Dues) and withdraw
+  their own while it's still `PENDING`. Approving/rejecting/marking paid is gated to
+  `ADMIN`/`SUPER_ADMIN`/`TREASURER` — checked inside the server action itself, not
+  inferred from which buttons the page renders — and a submitter can never approve or
+  reject their own claim, even holding one of those roles (segregation of duties,
+  enforced server-side). Approving doesn't touch the ledger yet; only "Mark paid"
+  does, posting a balanced `JournalEntry` (`voucherType: EXPENSE`) that debits the
+  claimed Expense account and credits whichever Cash/Bank account the Treasurer picks
+  it was actually paid from — the same `db.$transaction` + `Posting.createMany`
+  pattern as Dues' invoice/payment entries. `REJECTED` is terminal and posts nothing.
+
 - **Attendance** (`/attendance`, `/attendance/branches`, `/attendance/[meetingId]`) —
   geofenced meeting check-in, for activity monitoring only (explicitly **not** payroll).
   `Branch` (a venue: name, latitude/longitude, `radiusMeters`) and `Meeting` (tied to a
