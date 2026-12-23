@@ -118,6 +118,8 @@ model Organization {
   roleDefinitions         RoleDefinition[]
   membershipTiers         MembershipTierDefinition[]
   membershipSubscriptions MembershipSubscription[]
+  memberLogins            MemberLogin[]
+  memberInvites           MemberInvite[]
 }
 
 model User {
@@ -160,9 +162,55 @@ model Member {
   journalEntries         JournalEntry[]
   attendanceCheckIns     AttendanceCheckIn[]
   membershipSubscription MembershipSubscription?
+  login                  MemberLogin?
+  invites                MemberInvite[]
 
   @@unique([organizationId, email])
   @@index([organizationId])
+}
+
+// Self-service member login — deliberately its own small, separate credential
+// table, not a row in User/UserRole. User is for staff (committee/admin logins
+// with full access to every module); a member's own account should only ever
+// reach the read-mostly /me portal, never the staff app, so it can't silently
+// inherit staff access through a shared table or a role-check that someone
+// forgets to add to a new staff route later. Staff login (User) and member
+// login (MemberLogin) use separate session cookies (src/lib/auth.ts vs.
+// src/lib/member-auth.ts) and are otherwise unrelated.
+model MemberLogin {
+  id             String       @id @default(cuid())
+  memberId       String       @unique
+  member         Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  // Globally unique for the same reason as User.email — login has no "which
+  // organization" selector. Captured from Member.email at setup time, not a
+  // live reference to it: a later edit to Member.email by staff doesn't
+  // silently change what the member logs in with.
+  email          String       @unique
+  passwordHash   String
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+// A one-time, expiring link an Admin/Super Admin generates from a member's
+// profile and shares manually (there's no email-sending in this app) so the
+// member can set a password and activate MemberLogin themselves.
+model MemberInvite {
+  id             String       @id @default(cuid())
+  token          String       @unique
+  memberId       String
+  member         Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  expiresAt      DateTime
+  usedAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId])
+  @@index([memberId])
 }
 
 // A member's recurring annual dues schedule — its own entity, separate from

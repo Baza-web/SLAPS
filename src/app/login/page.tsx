@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { login } from "./actions";
 
 export default async function LoginPage({
@@ -50,6 +51,13 @@ export default async function LoginPage({
         >
           Sign in
         </button>
+
+        <p className="mt-4 text-center text-xs text-slate-400">
+          Member, not staff?{" "}
+          <Link href="/member-login" className="text-brand-600 hover:underline">
+            Member login
+          </Link>
+        </p>
       </form>
     </main>
   );

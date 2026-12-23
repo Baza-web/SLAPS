@@ -36,7 +36,7 @@ async function requireDuesAccounts(organizationId: string) {
 // Every account/relation filter below repeats organizationId directly, even
 // where a relation already implies it — CLAUDE.md's multi-tenancy rule: a
 // relation filter never inherits scoping from the parent on its own.
-async function outstandingBalance(organizationId: string, memberId: string): Promise<number> {
+export async function outstandingBalance(organizationId: string, memberId: string): Promise<number> {
   const postings = await db.posting.findMany({
     where: {
       organizationId,

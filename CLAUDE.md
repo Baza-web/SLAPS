@@ -184,10 +184,42 @@ git history if you need the original, scaffold-only version:
 
 Explicitly deprioritized: payment gateway integration (dues/expenses are recorded
 manually in the ledger, dues payments included — Dues records them against the
-ledger, it doesn't collect them). Still future work, not yet built: member
-self-service login, and an actual scheduled job to auto-flag lapsed members
-(today's `markLapsed()` is a Treasurer's explicit click, by design — see Dues
-above — not a cron task, since there's no background job runner in this app yet).
+ledger, it doesn't collect them). Still future work, not yet built: an actual
+scheduled job to auto-flag lapsed members (today's `markLapsed()` is a Treasurer's
+explicit click, by design — see Dues above — not a cron task, since there's no
+background job runner in this app yet).
+
+**Member self-service login** (`/member-login`, `/invite/[token]`, `/me`,
+`/me/edit`) is built, and deliberately **not** a `UserRole` value or a row in
+`User` — it's its own small, separate credential table (`MemberLogin`), its own
+session cookie (`src/lib/member-auth.ts`, entirely distinct from
+`src/lib/auth.ts`), and its own route group (`src/app/(member)/`). That was a
+scope decision, not an oversight: every one of this app's ~30 staff routes
+assumes "logged in" means "trusted committee/admin," checked with
+`requireSession()` — introducing a new, lower-trust logged-in role under that
+same system would have meant re-auditing every one of those routes to exclude
+it, a much bigger and riskier change than the feature itself called for. Keeping
+member login structurally separate (own cookie, own tables, own layout) means a
+member's own session can never be mistaken for a staff one by any existing or
+future staff route, with nothing to remember to add.
+
+An `ADMIN`/`SUPER_ADMIN` generates a one-time `MemberInvite` link from a member's
+profile (`/members/[id]`, same page, a "Self-service login" card — the
+Generate/Remove buttons themselves are admin-only; the status badge is visible to
+any staff viewer) and shares it manually — there's no email-sending in this app,
+so the association shares it the way it already shares everything else (e.g.
+WhatsApp). Accepting the link (valid 7 days, one-time use) lets the member set a
+password and activates `MemberLogin`, keyed on a copy of their `Member.email`
+taken at that moment (not a live reference — staff editing `Member.email` later
+doesn't silently change what the member logs in with), globally unique for the
+same reason `User.email` is (see Multi-tenancy above). Once logged in, a member
+can see and edit **only** their own contact fields (phone/address/jobTitle/
+photoUrl/bio — never their own name, email, tier, or status, which stay
+staff-controlled) and see their own dues status and outstanding balance,
+read-only (reuses `outstandingBalance()` from `src/app/(app)/dues/actions.ts` —
+no payment collection here either, same as Dues). A member never sees the
+directory, other members, the ledger, or any other module. An Admin can revoke
+`MemberLogin` at any time from the same card (e.g. the member left).
 
 CSV import of an existing member list (`/members/import`) is built: upload a CSV
 with a `name` column required and `email`/`phone`/`address`/`jobTitle`/`tier`/

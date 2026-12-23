@@ -23,6 +23,10 @@ Association of Administrative & Professional Secretaries.
 - **Hierarchy** — each association's committee-role list and membership-tier list are
   editable, not fixed: rename, reorder, add, or remove them (e.g. add a "Lifetime
   Member" tier), Admin/Super Admin only.
+- **Member self-service login** (`/member-login`) — a fully separate, lower-trust
+  login from the staff app above: an Admin generates a one-time invite link from a
+  member's profile, the member sets a password, and can then view/edit their own
+  contact details and see their own dues status read-only — nothing else.
 
 Out of scope for now: public website content and payment gateway integration (dues
 and other transactions are recorded manually in the ledger).
