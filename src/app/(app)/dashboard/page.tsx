@@ -255,7 +255,9 @@ export default async function DashboardPage() {
                     <Link href={QR_PATH[s.kind](s.targetId)} className="font-medium text-brand-700">
                       {s.targetLabel}
                     </Link>
-                    <span className="ml-2 text-xs text-slate-400">{QR_NOUN[s.kind]}</span>
+                    <span className="ml-2 text-xs text-slate-400">
+                      {QR_NOUN[s.kind]} · {s.via === "LINK" ? "shared link opened" : "QR scanned"}
+                    </span>
                   </div>
                   <span className="text-xs text-slate-500">
                     {s.scannedAt.toLocaleString()}

@@ -47,7 +47,7 @@ export default async function GroupDetailPage({
       <p className="hidden text-sm font-medium text-slate-700 print:block">{session.organizationName}</p>
 
       <Card className="p-5">
-        <QrCard kind="GROUP" id={group.id} />
+        <QrCard kind="GROUP" id={group.id} label={group.name} />
       </Card>
 
       <Card className="p-5">

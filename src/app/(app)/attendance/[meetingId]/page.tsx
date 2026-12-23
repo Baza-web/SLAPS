@@ -79,7 +79,7 @@ export default async function MeetingPage({
       )}
 
       <Card className="p-5">
-        <QrCard kind="MEETING" id={meeting.id} />
+        <QrCard kind="MEETING" id={meeting.id} label={meeting.title} />
       </Card>
 
       <Card className="p-5">

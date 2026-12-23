@@ -73,7 +73,8 @@ Association of Administrative & Professional Secretaries.
   PDF" produces a clean Congress booklet or reference document.
 - **QR codes** — a Member profile, Event, Group, Project, and Attendance meeting each carry a
   "Scan for quick access" QR code linking straight to that record — handy on a printed
-  roster, name badge, or venue sign. Every scan (and every plain link open, logged in or
+  roster, name badge, or venue sign — plus a "Share link" button that opens the phone's
+  share sheet (or copies the link on a computer). Every scan (and every shared-link open, logged in or
   not) is recorded and shown on the Dashboard's "Recent QR activity" card, visible to
   anyone logged in — there's no email/push notification channel in this app, so this is
   how the community, the President, and the Secretary all see it.

@@ -57,7 +57,7 @@ export default async function ProjectDetailPage({
       )}
 
       <Card className="p-5">
-        <QrCard kind="PROJECT" id={project.id} />
+        <QrCard kind="PROJECT" id={project.id} label={project.name} />
       </Card>
 
       <Card className="p-5">

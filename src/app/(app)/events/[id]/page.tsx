@@ -76,7 +76,7 @@ export default async function EventDetailPage({
       {event.description && <p className="text-sm text-slate-600">{event.description}</p>}
 
       <Card className="p-5">
-        <QrCard kind="EVENT" id={event.id} />
+        <QrCard kind="EVENT" id={event.id} label={event.name} />
       </Card>
 
       <Card className="p-5">

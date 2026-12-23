@@ -41,6 +41,11 @@ const DESTINATIONS: Record<
 export async function GET(request: NextRequest, { params }: { params: Promise<{ kind: string; id: string }> }) {
   const { kind, id } = await params;
   const url = request.nextUrl.clone();
+  // The Share button hands out the tracking link with ?via=link; the QR
+  // image encodes it bare. Anything else counts as a scan. The query is then
+  // dropped so it never carries over onto the page being redirected to.
+  const via = url.searchParams.get("via") === "link" ? "LINK" : "SCAN";
+  url.search = "";
 
   const dest = (Object.keys(DESTINATIONS) as QrTargetKind[]).includes(kind as QrTargetKind)
     ? DESTINATIONS[kind as QrTargetKind]
@@ -65,6 +70,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       kind: kind as QrTargetKind,
       targetId: id,
       targetLabel: target.label,
+      via,
       organizationId: target.organizationId,
       scannedByUserId: session?.userId ?? null,
     },

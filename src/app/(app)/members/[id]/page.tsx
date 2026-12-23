@@ -101,7 +101,7 @@ export default async function MemberDetailPage({
       )}
 
       <Card className="p-5">
-        <QrCard kind="MEMBER" id={member.id} />
+        <QrCard kind="MEMBER" id={member.id} label={member.name} />
       </Card>
 
       <MemberForm

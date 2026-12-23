@@ -484,6 +484,22 @@ against a nonexistent id, and against an unrecognized `kind`, were both confirme
 redirect safely to `/dashboard` with no `QrScan` row created — no error page, no
 information disclosed about why.
 
+Each QR card also has a "Share link" button (`src/components/share-link-button.tsx`,
+a client component, `print:hidden`): it opens the device's own share sheet via
+`navigator.share` where one exists (a phone — WhatsApp, email, and so on, which is how
+this association already passes links around) and copies the link to the clipboard
+everywhere else. It hands out the same tracking link with `?via=link`, which the route
+records as `QrScan.via = LINK` (the bare link the QR image encodes is `SCAN`, as is any
+other or malformed `via` value), so the Dashboard feed reads "QR scanned" or "shared
+link opened". `via` is self-reported by the URL: it describes how a link was handed
+out, not a verified fact about the device that opened it. The route clears the whole
+query string before redirecting, so nothing a caller appends carries over onto the
+real page. A shared link grants nothing by itself — whoever opens it still has to log
+in as staff to see the record, and the card says so. Verified in a real browser: the
+clipboard fallback, the share-sheet path (with `navigator.share` stubbed), the button
+absent and the QR present under print media, and `LINK`/`SCAN`/malformed-`via` rows
+each recorded as expected.
+
 Adding a QR code to another single-record page is four edits, all keyed on
 `QrTargetKind`: the enum value in `prisma/schema.prisma` (plus an
 `ALTER TYPE ... ADD VALUE` migration), an entry in `DESTINATIONS` in the tracking

@@ -619,6 +619,15 @@ enum QrTargetKind {
   PROJECT
 }
 
+// How the tracking link was reached: the QR image itself encodes the bare
+// link (SCAN); the Share button hands out the same link with ?via=link (LINK).
+// Self-reported by the URL, so it describes how a link was handed out, not a
+// verified fact about the device that opened it.
+enum QrVia {
+  SCAN
+  LINK
+}
+
 // One row per scan of a QR code this app generated (or a direct visit to its
 // tracking link, e.g. from a "Copy link" share) — an audit trail of who
 // looked up what, and when. organizationId is the SCANNED RESOURCE's own org
@@ -635,6 +644,7 @@ model QrScan {
   kind            QrTargetKind
   targetId        String
   targetLabel     String // denormalized display name, snapshotted at scan time
+  via             QrVia        @default(SCAN)
   scannedAt       DateTime     @default(now())
   scannedByUserId String?
   scannedBy       User?        @relation(fields: [scannedByUserId], references: [id], onDelete: SetNull)
