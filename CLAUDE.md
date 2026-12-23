@@ -160,7 +160,14 @@ git history if you need the original, scaffold-only version:
   an external auditor or the AGM's financial report actually wants, rather
   than a screenshot of the page. Same Route Handler pattern as
   `/members/export`: its own `getSession()`/`NextResponse.redirect()` check,
-  not `requireSession()`.
+  not `requireSession()`. The Trial Balance, Balance Sheet, and Income &
+  Expenditure Statement also each have a "Print / Save as PDF" button
+  (`src/components/print-button.tsx`, a one-line client component calling
+  `window.print()`) and a `@media print` stylesheet (Tailwind's `print:` variant
+  on the sidebar, mobile nav, `AccountsNav` tabs, the "Add account" form, and
+  every row's Delete button) so the browser's own print dialog — "Save as PDF"
+  included — produces a clean, nav-free document for an AGM presentation,
+  with no new dependency: no PDF-rendering library was added.
 
 - **Dues** (`/dues`) — annual membership dues as a per-member schedule
   (`MembershipSubscription`), not a hand-rolled renewal process — implements

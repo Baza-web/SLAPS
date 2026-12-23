@@ -10,11 +10,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="flex min-h-screen bg-slate-50 print:bg-white">
       <Sidebar session={session} />
-      <div className="flex-1 md:pl-64">
+      <div className="flex-1 print:pl-0 md:pl-64">
         <MobileNav />
-        <main className="px-6 py-8">{children}</main>
+        <main className="px-6 py-8 print:p-0">{children}</main>
       </div>
     </div>
   );

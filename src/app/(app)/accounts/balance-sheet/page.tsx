@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Field, inputClass, Button } from "@/components/ui";
 import { AccountsNav } from "@/components/accounts-nav";
+import { PrintButton } from "@/components/print-button";
 
 function fmt(n: number) {
   const abs = n.toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -66,23 +67,28 @@ export default async function BalanceSheetPage({
         title="Statement of Financial Position"
         description="What SLAAPS owns and owes, as of a date — the Balance Sheet."
         action={
-          <form className="flex items-end gap-2">
-            <Field label="As of">
-              <input
-                type="date"
-                name="asOf"
-                defaultValue={asOfDate.toISOString().slice(0, 10)}
-                className={inputClass}
-              />
-            </Field>
-            <Button type="submit" variant="secondary">
-              View
-            </Button>
-          </form>
+          <div className="flex items-end gap-2">
+            <form className="flex items-end gap-2 print:hidden">
+              <Field label="As of">
+                <input
+                  type="date"
+                  name="asOf"
+                  defaultValue={asOfDate.toISOString().slice(0, 10)}
+                  className={inputClass}
+                />
+              </Field>
+              <Button type="submit" variant="secondary">
+                View
+              </Button>
+            </form>
+            <PrintButton />
+          </div>
         }
       />
 
-      <Card className="overflow-hidden">
+      <p className="hidden text-sm font-medium text-slate-700 print:block">{session.organizationName}</p>
+
+      <Card className="overflow-hidden print:border-0 print:shadow-none">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
           <h2 className="text-sm font-semibold text-slate-900">
             As of {asOfDate.toLocaleDateString()}

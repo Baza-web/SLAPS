@@ -14,7 +14,7 @@ export function AccountsNav() {
   const pathname = usePathname();
 
   return (
-    <div className="flex flex-wrap gap-1 border-b border-slate-200 pb-3">
+    <div className="flex flex-wrap gap-1 border-b border-slate-200 pb-3 print:hidden">
       {TABS.map((tab) => {
         const active = pathname === tab.href;
         return (

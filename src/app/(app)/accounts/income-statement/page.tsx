@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Field, inputClass, Button } from "@/components/ui";
 import { AccountsNav } from "@/components/accounts-nav";
+import { PrintButton } from "@/components/print-button";
 
 function fmt(n: number) {
   const abs = n.toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -57,21 +58,26 @@ export default async function IncomeStatementPage({
         title="Income & Expenditure Statement"
         description="Income against expenditure for a period, and the resulting surplus or deficit."
         action={
-          <form className="flex flex-wrap items-end gap-2">
-            <Field label="From">
-              <input type="date" name="from" defaultValue={fromDate.toISOString().slice(0, 10)} className={inputClass} />
-            </Field>
-            <Field label="To">
-              <input type="date" name="to" defaultValue={toDate.toISOString().slice(0, 10)} className={inputClass} />
-            </Field>
-            <Button type="submit" variant="secondary">
-              View
-            </Button>
-          </form>
+          <div className="flex flex-wrap items-end gap-2">
+            <form className="flex flex-wrap items-end gap-2 print:hidden">
+              <Field label="From">
+                <input type="date" name="from" defaultValue={fromDate.toISOString().slice(0, 10)} className={inputClass} />
+              </Field>
+              <Field label="To">
+                <input type="date" name="to" defaultValue={toDate.toISOString().slice(0, 10)} className={inputClass} />
+              </Field>
+              <Button type="submit" variant="secondary">
+                View
+              </Button>
+            </form>
+            <PrintButton />
+          </div>
         }
       />
 
-      <Card className="overflow-hidden">
+      <p className="hidden text-sm font-medium text-slate-700 print:block">{session.organizationName}</p>
+
+      <Card className="overflow-hidden print:border-0 print:shadow-none">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
           <h2 className="text-sm font-semibold text-slate-900">
             {fromDate.toLocaleDateString()} – {toDate.toLocaleDateString()}

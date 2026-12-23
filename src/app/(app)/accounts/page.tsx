@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, Field, inputClass, EmptyState } from "@/components/ui";
 import { AccountsNav } from "@/components/accounts-nav";
+import { PrintButton } from "@/components/print-button";
 import { createAccount, deleteAccount } from "./actions";
 import type { AccountType } from "@prisma/client";
 
@@ -60,15 +61,20 @@ export default async function AccountsPage({
         description="The accounts behind every ledger entry, and the trial balance they roll up to."
         action={
           <div className="flex gap-2">
-            <a href="/accounts/export">
-              <Button variant="secondary">Export trial balance</Button>
-            </a>
-            <Link href="/accounts/entries">
-              <Button variant="secondary">Journal entries →</Button>
-            </Link>
+            <div className="flex gap-2 print:hidden">
+              <a href="/accounts/export">
+                <Button variant="secondary">Export trial balance</Button>
+              </a>
+              <Link href="/accounts/entries">
+                <Button variant="secondary">Journal entries →</Button>
+              </Link>
+            </div>
+            <PrintButton />
           </div>
         }
       />
+
+      <p className="hidden text-sm font-medium text-slate-700 print:block">{session.organizationName}</p>
 
       {error === "duplicate_code" && (
         <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -82,7 +88,7 @@ export default async function AccountsPage({
         </p>
       )}
 
-      <Card className="p-5">
+      <Card className="p-5 print:hidden">
         <h2 className="text-sm font-semibold text-slate-900">Add account</h2>
         <form action={createAccount} className="mt-3 flex flex-wrap items-end gap-3">
           <Field label="Code">
@@ -110,7 +116,7 @@ export default async function AccountsPage({
           description="Add your chart of accounts above, or run the seed script for a SLAAPS starter set."
         />
       ) : (
-        <Card className="overflow-hidden">
+        <Card className="overflow-hidden print:border-0 print:shadow-none">
           <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
             <h2 className="text-sm font-semibold text-slate-900">Trial balance</h2>
             <Badge tone={balanced ? "green" : "red"}>
@@ -124,7 +130,7 @@ export default async function AccountsPage({
                 <th className="px-5 py-2">Type</th>
                 <th className="px-5 py-2 text-right">Debit</th>
                 <th className="px-5 py-2 text-right">Credit</th>
-                <th className="px-5 py-2" />
+                <th className="px-5 py-2 print:hidden" />
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -143,7 +149,7 @@ export default async function AccountsPage({
                   <td className="px-5 py-2 text-right tabular-nums text-slate-800">
                     {a.credit ? fmt(a.credit) : ""}
                   </td>
-                  <td className="px-5 py-2 text-right">
+                  <td className="px-5 py-2 text-right print:hidden">
                     <form action={deleteAccount.bind(null, a.id)}>
                       <Button type="submit" variant="ghost">
                         Delete

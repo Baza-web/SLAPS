@@ -53,7 +53,7 @@ export function Sidebar({ session }: { session: SessionPayload }) {
   ];
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-slate-200 bg-white md:flex">
+    <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-slate-200 bg-white print:hidden md:flex">
       <div className="flex items-center gap-2 border-b border-slate-200 px-6 py-5">
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
           SL
