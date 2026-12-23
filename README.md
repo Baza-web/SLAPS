@@ -11,8 +11,8 @@ Association of Administrative & Professional Secretaries.
   tier and status filters; CSV import for an existing member list, and CSV export of the
   current directory (same columns, so the two round-trip); "Print / Save as PDF" for
   AGM circulation (prints the current filtered view). A member's profile shows their
-  dues status (tier, period, outstanding balance) alongside committee history and
-  groups.
+  dues status (tier, period, outstanding balance) and attendance history alongside
+  committee history and groups.
 - **Our Team** — current Executive Committee & Board of Advisors, President featured;
   "Print / Save as PDF" for a notice-board or AGM-booklet roster. A Committee History
   page lists every past AGM term's full roster, read by everyone; creating/closing

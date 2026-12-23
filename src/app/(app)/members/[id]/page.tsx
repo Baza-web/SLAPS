@@ -43,6 +43,12 @@ export default async function MemberDetailPage({
         login: true,
         tier: true,
         membershipSubscription: true,
+        attendanceCheckIns: {
+          orderBy: { checkedInAt: "desc" },
+          take: 5,
+          include: { meeting: true },
+        },
+        _count: { select: { attendanceCheckIns: true } },
       },
     }),
     db.membershipTierDefinition.findMany({
@@ -100,7 +106,7 @@ export default async function MemberDetailPage({
         submitLabel="Save changes"
       />
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Card className="p-5">
           <h2 className="text-sm font-semibold text-slate-900">Committee history</h2>
           {member.committeeRoles.length === 0 ? (
@@ -162,6 +168,30 @@ export default async function MemberDetailPage({
           )}
           <Link href="/dues" className="mt-3 inline-block text-sm text-brand-700">
             Go to Dues →
+          </Link>
+        </Card>
+
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-slate-900">Attendance</h2>
+            <Badge>{member._count.attendanceCheckIns} meeting(s)</Badge>
+          </div>
+          {member.attendanceCheckIns.length === 0 ? (
+            <p className="mt-2 text-sm text-slate-500">No meeting check-ins recorded.</p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {member.attendanceCheckIns.map((c) => (
+                <li key={c.id} className="text-sm">
+                  <p className="text-slate-700">{c.meeting.title}</p>
+                  <p className="text-xs text-slate-500">
+                    {c.checkedInAt.toLocaleDateString()} · {Math.round(c.distanceMeters)}m from venue
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link href="/attendance" className="mt-3 inline-block text-sm text-brand-700">
+            Go to Attendance →
           </Link>
         </Card>
       </div>

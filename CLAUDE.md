@@ -134,6 +134,9 @@ git history if you need the original, scaffold-only version:
   `MembershipSubscription` row, since a receivable posting still reflects real money
   owed regardless of whether a subscription exists (e.g. a manually entered journal
   entry) — never hidden just because the subscription-based view has nothing to show.
+  An Attendance card (total meetings attended + the 5 most recent, with distance from
+  venue) sits alongside it, same "surface cross-module data on the profile instead of
+  making staff hunt for it elsewhere" reasoning.
 - **Our Team** (`/team`, `/team/manage`) — current AGM term's Executive Committee and
   Board of Advisors, President featured; term/role management. `/team` also has a
   "Print / Save as PDF" button (same `PrintButton` component and `@media print`
