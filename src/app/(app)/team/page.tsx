@@ -66,6 +66,9 @@ export default async function TeamPage() {
         description={current ? `AGM ${current.agmNumber} Executive Committee & Board of Advisors` : undefined}
         action={
           <div className="flex gap-2">
+            <Link href="/team/history" className="print:hidden">
+              <Button variant="secondary">History</Button>
+            </Link>
             {canManage && (
               <Link href="/team/manage" className="print:hidden">
                 <Button variant="secondary">Manage roles</Button>

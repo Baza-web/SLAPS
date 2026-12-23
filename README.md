@@ -12,7 +12,9 @@ Association of Administrative & Professional Secretaries.
   current directory (same columns, so the two round-trip); "Print / Save as PDF" for
   AGM circulation (prints the current filtered view).
 - **Our Team** — current Executive Committee & Board of Advisors, President featured;
-  "Print / Save as PDF" for a notice-board or AGM-booklet roster.
+  "Print / Save as PDF" for a notice-board or AGM-booklet roster. A Committee History
+  page lists every past AGM term's full roster, read by everyone; creating/closing
+  terms and assigning roles is Admin/Super Admin only.
 - **Presidency** — every President by AGM term, with automatic Immediate Past
   President labeling; add/edit/delete restricted to Admin/Super Admin; "Print /
   Save as PDF" for an anniversary booklet.

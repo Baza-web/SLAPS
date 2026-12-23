@@ -141,7 +141,11 @@ git history if you need the original, scaffold-only version:
   `removeRole` in `src/app/(app)/team/actions.ts`) to `requireAdmin()`, and hiding the
   "Manage roles" link on `/team` for non-admins (defense in depth — the server-side
   check is what actually blocks it, verified with a direct `COMMITTEE`-role request
-  returning 404, not inferred from the hidden link).
+  returning 404, not inferred from the hidden link). `/team/history` is the read-only
+  counterpart (`requireSession()`, any logged-in role, same as `/team` itself) — every
+  AGM term's full roster, not just the President that `/presidency` already covers, for
+  institutional memory or an anniversary booklet. Same "Print / Save as PDF" pattern as
+  the rest of this module.
 - **Presidency** (`/presidency`, `/presidency/[termId]`) — every President by AGM term,
   read by everyone, add/edit/delete restricted to `ADMIN`/`SUPER_ADMIN` (`requireAdmin()`
   in `src/lib/auth.ts`, verified directly as `TREASURER`/`COMMITTEE` too, not inferred
