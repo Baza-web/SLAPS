@@ -1,14 +1,22 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button } from "@/components/ui";
 import { MemberForm } from "../member-form";
 import { updateMember, deleteMember, generateMemberInvite, revokeMemberLogin } from "../actions";
+import { outstandingBalance } from "@/app/(app)/dues/actions";
 
 const INVITE_ERROR_MESSAGE: Record<string, string> = {
   invite_needs_email: "This member needs an email address on file before you can set up self-service login.",
   invite_already_active: "This member already has self-service login set up.",
 };
+
+const DUES_STATUS_TONE = { ACTIVE: "green", LAPSED: "red", CANCELLED: "slate" } as const;
+
+function fmtMoney(n: number) {
+  return n.toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 
 export default async function MemberDetailPage({
   params,
@@ -33,6 +41,8 @@ export default async function MemberDetailPage({
         groups: true,
         assignedTasks: { orderBy: { createdAt: "desc" }, take: 10 },
         login: true,
+        tier: true,
+        membershipSubscription: true,
       },
     }),
     db.membershipTierDefinition.findMany({
@@ -42,6 +52,18 @@ export default async function MemberDetailPage({
   ]);
 
   if (!member) notFound();
+
+  const sub = member.membershipSubscription;
+  // Computed regardless of whether a subscription row exists — a receivable
+  // posting (e.g. from a manually entered journal entry) still reflects a
+  // real balance owed, even without an active MembershipSubscription.
+  const outstanding = await outstandingBalance(session.organizationId, member.id);
+  let isOverdue = false;
+  if (sub) {
+    const dueDate = new Date(sub.currentPeriodEnd);
+    dueDate.setDate(dueDate.getDate() + sub.daysUntilDue);
+    isOverdue = sub.status === "ACTIVE" && dueDate.getTime() < Date.now() && outstanding > 0;
+  }
 
   return (
     <div className="space-y-6">
@@ -78,7 +100,7 @@ export default async function MemberDetailPage({
         submitLabel="Save changes"
       />
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <Card className="p-5">
           <h2 className="text-sm font-semibold text-slate-900">Committee history</h2>
           {member.committeeRoles.length === 0 ? (
@@ -108,6 +130,39 @@ export default async function MemberDetailPage({
               ))}
             </ul>
           )}
+        </Card>
+
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-slate-900">Dues</h2>
+            {sub && (
+              <div className="flex items-center gap-2">
+                <Badge tone={DUES_STATUS_TONE[sub.status]}>{sub.status}</Badge>
+                {isOverdue && <Badge tone="amber">Overdue</Badge>}
+              </div>
+            )}
+          </div>
+          {!sub ? (
+            <div className="mt-2 space-y-1 text-sm">
+              <p className="text-slate-500">Not enrolled in a dues subscription.</p>
+              {outstanding > 0 && (
+                <p className="font-medium text-red-600">Rs. {fmtMoney(outstanding)} owed on the ledger</p>
+              )}
+            </div>
+          ) : (
+            <div className="mt-2 space-y-1 text-sm">
+              <p className="text-slate-700">{member.tier?.name}</p>
+              <p className="text-xs text-slate-500">
+                {sub.currentPeriodStart.toLocaleDateString()} – {sub.currentPeriodEnd.toLocaleDateString()}
+              </p>
+              <p className={outstanding > 0 ? "font-medium text-red-600" : "text-slate-500"}>
+                {outstanding > 0 ? `Rs. ${fmtMoney(outstanding)} outstanding` : "No balance owed"}
+              </p>
+            </div>
+          )}
+          <Link href="/dues" className="mt-3 inline-block text-sm text-brand-700">
+            Go to Dues →
+          </Link>
         </Card>
       </div>
 

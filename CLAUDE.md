@@ -125,7 +125,15 @@ git history if you need the original, scaffold-only version:
   name/title, scoped by `organizationId` like everything else, grouped into sections
   with a result count and links straight to each record. `requireSession()` — any
   logged-in role, since finding a record is not a privileged action.
-- **Members** (`/members`) — directory CRUD.
+- **Members** (`/members`) — directory CRUD. A member's own profile
+  (`/members/[id]`) has a Dues card (tier, subscription status, current period,
+  outstanding balance via the same `outstandingBalance()` used by the Dues page and
+  Dashboard) alongside Committee history and Groups — previously a Treasurer had no
+  way to see a member's dues status without leaving the profile for `/dues`. The
+  balance is computed and shown even when the member has no active
+  `MembershipSubscription` row, since a receivable posting still reflects real money
+  owed regardless of whether a subscription exists (e.g. a manually entered journal
+  entry) — never hidden just because the subscription-based view has nothing to show.
 - **Our Team** (`/team`, `/team/manage`) — current AGM term's Executive Committee and
   Board of Advisors, President featured; term/role management. `/team` also has a
   "Print / Save as PDF" button (same `PrintButton` component and `@media print`
