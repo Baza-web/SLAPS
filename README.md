@@ -23,7 +23,8 @@ Association of Administrative & Professional Secretaries.
   invoice), renew (raises the next period's, optionally at a new price), record a payment
   (clears the receivable), and mark a member lapsed once overdue — all posting straight to
   the ledger above. The Dashboard surfaces an "Overdue dues" summary so it's visible at a
-  glance, not just on the Dues page itself.
+  glance, not just on the Dues page itself; CSV export of every subscription (period,
+  amount, status, overdue) for the AGM's membership report.
 - **Attendance** — geofenced meeting check-in for activity monitoring (not payroll); Admin
   sets up venues and meetings, anyone logged in can check a member in.
 - **Hierarchy** — each association's committee-role list and membership-tier list are

@@ -72,6 +72,13 @@ export default async function DuesPage({
       <PageHeader
         title="Dues"
         description="Annual membership dues, tracked as a schedule per member — enrolling and renewing post straight to the ledger, the same double-entry postings a manual journal entry would."
+        action={
+          enrolled.length > 0 ? (
+            <a href="/dues/export">
+              <Button variant="secondary">Export CSV</Button>
+            </a>
+          ) : undefined
+        }
       />
 
       {error && (

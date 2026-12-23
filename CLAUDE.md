@@ -182,7 +182,11 @@ git history if you need the original, scaffold-only version:
   still owing" computation as the Dues page's own per-row badge, recomputed from
   postings each time, never a stored flag — is also surfaced on the Dashboard as an
   "Overdue dues" card (count, total owed, top 5 by amount), so a Treasurer sees it the
-  moment they log in instead of having to open Dues to notice.
+  moment they log in instead of having to open Dues to notice. `/dues/export` streams
+  every subscription (member, tier, status, period dates, annual amount, outstanding
+  balance, overdue flag) to CSV — distinct from the ledger-based `/accounts/export`,
+  since this is the per-member renewal schedule the AGM's membership report needs, not
+  the books themselves.
 
 - **Attendance** (`/attendance`, `/attendance/branches`, `/attendance/[meetingId]`) —
   geofenced meeting check-in, for activity monitoring only (explicitly **not** payroll).
