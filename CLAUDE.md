@@ -139,6 +139,8 @@ git history if you need the original, scaffold-only version:
   `CommitteeTerm.endDate`. Reuses the existing `CommitteeTerm`/`CommitteeRole` model
   (the org's `RoleDefinition` row with `isPresident: true` — see Hierarchy below) rather
   than a parallel one. Clicking a president opens their `/members/[id]` profile.
+  Same "Print / Save as PDF" button as Our Team and the Accounts reports, for printing
+  the full history (e.g. for an anniversary booklet).
 - **Groups** (`/groups`) — organize members into working groups/sub-committees.
 - **Projects & Tasks** (`/projects`, `/tasks`) — projects with tasks, assignment to a
   member, status/priority. A task can belong to a project, an event, or neither.

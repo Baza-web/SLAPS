@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, Field, inputClass, EmptyState } from "@/components/ui";
 import { addPresident } from "./actions";
+import { PrintButton } from "@/components/print-button";
 
 const ERROR_MESSAGE: Record<string, string> = {
   missing: "Member, AGM number, and start date are all required.",
@@ -66,16 +67,19 @@ export default async function PresidencyPage({
       <PageHeader
         title="Presidency"
         description="Every President SLAAPS has had, by AGM term — click a name for their profile."
+        action={<PrintButton />}
       />
 
+      <p className="hidden text-sm font-medium text-slate-700 print:block">{session.organizationName}</p>
+
       {error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 print:hidden">
           {ERROR_MESSAGE[error] ?? "Could not save this."}
         </p>
       )}
 
       {canManage && (
-        <Card className="p-5">
+        <Card className="p-5 print:hidden">
           <h2 className="text-sm font-semibold text-slate-900">Record a new president</h2>
           <p className="mt-1 text-xs text-slate-500">
             Starting a new term automatically closes whoever currently holds the role — they become
@@ -135,7 +139,7 @@ export default async function PresidencyPage({
                 {p.term.notes && <p className="mt-1 text-sm text-slate-600">{p.term.notes}</p>}
               </div>
               {canManage && (
-                <Link href={`/presidency/${p.term.id}`}>
+                <Link href={`/presidency/${p.term.id}`} className="print:hidden">
                   <Button variant="secondary">Edit</Button>
                 </Link>
               )}
