@@ -14,7 +14,6 @@ import {
 const ERROR_MESSAGE: Record<string, string> = {
   missing: "All required fields must be filled in.",
   duplicate_congress: "A Congress with that number is already recorded.",
-  forbidden: "Only an Admin or Super Admin can update the association's federation profile.",
 };
 
 export default async function FederationPage({
