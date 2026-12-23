@@ -12,6 +12,7 @@ import {
   WalletIcon,
   ReceiptIcon,
   MoneyIcon,
+  HandshakeIcon,
   SignOutIcon,
   GlobeHemisphereWestIcon,
   CrownIcon,
@@ -35,6 +36,7 @@ const NAV = [
   { href: "/dues", label: "Dues", icon: ReceiptIcon },
   { href: "/accounts", label: "Accounts", icon: WalletIcon },
   { href: "/expenses", label: "Expenses", icon: MoneyIcon },
+  { href: "/federation", label: "ASA Federation", icon: HandshakeIcon },
 ] as const;
 
 const ADMIN_NAV = [

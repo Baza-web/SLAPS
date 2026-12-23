@@ -95,11 +95,13 @@ enum SubscriptionStatus {
 // organizationId so a second country's association can be onboarded later
 // as a new, fully isolated row — never a shared one.
 model Organization {
-  id        String   @id @default(cuid())
-  name      String
-  slug      String   @unique
-  country   String? // e.g. "Sri Lanka", "Malaysia" — which ASA sister association this tenant is
-  createdAt DateTime @default(now())
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  country     String? // e.g. "Sri Lanka", "Malaysia" — which ASA sister association this tenant is
+  website     String? // public profile field, shown on the cross-org /federation directory only
+  foundedYear Int? // the year this national association joined ASA (not the org's own founding)
+  createdAt   DateTime @default(now())
 
   users                   User[]
   members                 Member[]
@@ -122,6 +124,7 @@ model Organization {
   memberInvites           MemberInvite[]
   budgets                 Budget[]
   expenseClaims           ExpenseClaim[]
+  hostedCongresses        FederationCongress[]
 }
 
 model User {
@@ -139,6 +142,7 @@ model User {
 
   expenseClaimsSubmitted ExpenseClaim[] @relation("ExpenseClaimSubmitter")
   expenseClaimsReviewed  ExpenseClaim[] @relation("ExpenseClaimReviewer")
+  federationAnnouncements FederationAnnouncement[]
 
   @@index([organizationId])
 }
@@ -563,4 +567,42 @@ model AttendanceCheckIn {
 
   @@unique([meetingId, memberId])
   @@index([organizationId])
+}
+
+// --- ASA Federation (deliberately cross-tenant) -----------------------------
+// Everything above this line is tenant-owned and organizationId-scoped per the
+// Multi-tenancy rule in CLAUDE.md. These two models are the one other
+// deliberate, narrow exception to it besides the SUPER_ADMIN/platform carve-out
+// (see the UserRole enum comment below): ASA (the Association of Secretaries
+// and Administrative Professionals, Asia Pacific) is a real federation of
+// national associations, and its own announcements and Congress history are
+// institutional content meant to be seen by every member association, not
+// tenant data. Neither model has an organizationId, and neither may ever grow
+// a field that exposes one org's Member/Account/JournalEntry/anything
+// per-org-sensitive data to another — see the Multi-tenancy section of
+// CLAUDE.md for exactly what's safe here and what isn't.
+model FederationAnnouncement {
+  id         String   @id @default(cuid())
+  title      String
+  body       String
+  postedById String
+  postedBy   User     @relation(fields: [postedById], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+}
+
+// One row per ASA Congress (biennial, hosted on rotation). hostOrgId is
+// optional because not every historical host is necessarily onboarded as an
+// Organization in this system yet.
+model FederationCongress {
+  id          String        @id @default(cuid())
+  number      Int // e.g. 14
+  year        Int
+  hostCountry String
+  hostOrgId   String?
+  hostOrg     Organization? @relation(fields: [hostOrgId], references: [id], onDelete: SetNull)
+  theme       String?
+  notes       String?
+  createdAt   DateTime      @default(now())
+
+  @@unique([number])
 }

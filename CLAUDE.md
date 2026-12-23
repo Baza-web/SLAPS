@@ -87,6 +87,43 @@ under `/platform` must call `requireSuperAdmin()`, not `requireSession()`, as it
 line — verified directly (not inferred from the nav array) by hitting it as `ADMIN` and
 `COMMITTEE` and confirming a 404, not a redirect-then-render.
 
+## ASA Federation
+
+`/federation` is the **second and only other** deliberate, narrowly-scoped exception to
+the Multi-tenancy rule above — everything else in this codebase stays strictly
+per-`organizationId`. ASA (the Association of Secretaries and Administrative
+Professionals, Asia Pacific — see Multi-tenancy) is a real federation of national
+associations, and a handful of fields are genuinely meant to be seen across all of
+them, not kept inside one tenant:
+
+- `Organization.website` / `Organization.foundedYear` (the year that association joined
+  ASA, not the association's own founding year) — public profile fields, editable by
+  that org's own `ADMIN`/`SUPER_ADMIN` (`updateOrgProfile` in
+  `src/app/(app)/federation/actions.ts`), shown to every other organization on the
+  "Member associations" directory. Nothing else about an `Organization` row — no
+  `Member`, `Account`, `JournalEntry`, or any other per-org data — is exposed there, and
+  this must stay that way.
+- `FederationAnnouncement` and `FederationCongress` — two models with **no
+  `organizationId` at all**, by design (see the schema comment above them): a
+  cross-federation broadcast channel and ASA's real biennial Congress history (14th
+  Congress, Sri Lanka, 2000 — seeded by `seedFederationHistory()` in `prisma/seed.ts`,
+  not fabricated). Posting an announcement or recording a Congress is
+  `requireSuperAdmin()`-gated, same rule and same reasoning as `/platform`: this is
+  federation-wide content, not one tenant's.
+
+`/federation` itself is `requireSession()` — any logged-in role can read the directory,
+Congress history, and announcements, since none of it is sensitive; only the edit/post
+forms are conditionally rendered (and, more importantly, server-side gated) for
+`ADMIN`/`SUPER_ADMIN`/`SUPER_ADMIN`-only actions respectively — verified directly as
+`COMMITTEE` (sees the content, gets no edit forms and no server-side path to post) and
+`SUPER_ADMIN` (sees and can use all of it), not inferred from which buttons render.
+
+**This must never grow** to include opt-in cross-country member networking, aggregate
+financial comparisons, or anything else that touches per-org data without a fresh,
+explicit decision — the safe slice here (public org profile + institutional content)
+was deliberately chosen over those precisely because it needs no change to the
+isolation model the rest of this file depends on.
+
 SLAAPS's three real named users are seeded by `prisma/seed.ts` (`seedFounders()`):
 `azra@slaps.com` and `basith@slaps.com` (both `SUPER_ADMIN` — they co-own the platform
 and can each onboard a new ASA sister association from `/platform`; Azra also has a

@@ -62,6 +62,12 @@ Association of Administrative & Professional Secretaries.
 - **Staff accounts** (`/users`, Admin/Super Admin only) — add a staff login, reset a
   password, change a role, or remove an account; `/account` lets anyone change their
   own password. Previously only possible via the seed script.
+- **ASA Federation** (`/federation`) — every other national association is otherwise
+  fully isolated (see Multi-tenancy), but this page is the one deliberate exception: a
+  directory of every member association's public profile (country, year joined ASA,
+  website), ASA's real Congress history, and federation-wide announcements. Editing
+  your own association's profile is Admin/Super Admin; posting announcements or
+  Congress history is Super Admin only, same rule as Platform below.
 
 Out of scope for now: public website content and payment gateway integration (dues
 and other transactions are recorded manually in the ledger).

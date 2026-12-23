@@ -50,10 +50,36 @@ async function seedOrganization() {
     return existing;
   }
 
-  const org = await db.organization.create({ data: { slug, name, country } });
+  const foundedYear = process.env.ORG_FOUNDED_YEAR
+    ? Number(process.env.ORG_FOUNDED_YEAR)
+    : slug === "slaaps"
+      ? 1990 // the year SLAAPS joined ASA — see CLAUDE.md's Multi-tenancy section
+      : undefined;
+
+  const org = await db.organization.create({ data: { slug, name, country, foundedYear } });
   await seedHierarchyDefaults(db, org.id);
   console.log(`Created organization: ${name} (${slug})`);
   return org;
+}
+
+// ASA's real Congress history — the one piece of institutional content this
+// seed script writes that is deliberately NOT scoped to a single
+// organization (see the FederationCongress model comment in schema.prisma).
+// Idempotent on FederationCongress.number, so re-running the seed never
+// duplicates it.
+async function seedFederationHistory(slaapsOrgId: string | undefined) {
+  const existing = await db.federationCongress.findUnique({ where: { number: 14 } });
+  if (existing) return;
+
+  await db.federationCongress.create({
+    data: {
+      number: 14,
+      year: 2000,
+      hostCountry: "Sri Lanka",
+      hostOrgId: slaapsOrgId,
+    },
+  });
+  console.log("Recorded ASA's 14th Congress (Sri Lanka, 2000).");
 }
 
 async function seedAdmin(organizationId: string) {
@@ -162,6 +188,7 @@ async function main() {
   // do from /platform or a follow-up seed run, not this script's job.
   if (org.slug === "slaaps") {
     await seedFounders(org.id);
+    await seedFederationHistory(org.id);
   } else {
     await seedAdmin(org.id);
   }
