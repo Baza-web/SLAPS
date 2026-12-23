@@ -2,6 +2,11 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { Card, Badge } from "@/components/ui";
+import { overdueDuesSummary } from "@/app/(app)/dues/actions";
+
+function fmt(n: number) {
+  return n.toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 
 export default async function DashboardPage() {
   const session = await requireSession();
@@ -14,6 +19,7 @@ export default async function DashboardPage() {
     openTaskCount,
     upcomingEvents,
     accountSums,
+    overdue,
   ] = await Promise.all([
     db.member.count({ where: { organizationId: orgId } }),
     db.member.count({ where: { organizationId: orgId, status: "ACTIVE" } }),
@@ -29,6 +35,7 @@ export default async function DashboardPage() {
       _sum: { amount: true },
       where: { organizationId: orgId, account: { code: { startsWith: "Assets:Receivable" } } },
     }),
+    overdueDuesSummary(orgId),
   ]);
 
   const outstandingDues = accountSums.reduce((sum, s) => sum + Number(s._sum.amount ?? 0), 0);
@@ -59,7 +66,7 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <div className="mt-6">
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="p-5">
           <h2 className="text-sm font-semibold text-slate-900">Upcoming events</h2>
           {upcomingEvents.length === 0 ? (
@@ -78,6 +85,36 @@ export default async function DashboardPage() {
                 </li>
               ))}
             </ul>
+          )}
+        </Card>
+
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-slate-900">Overdue dues</h2>
+            {overdue.count > 0 && <Badge tone="amber">{overdue.count}</Badge>}
+          </div>
+          {overdue.count === 0 ? (
+            <p className="mt-2 text-sm text-slate-500">No one is overdue right now.</p>
+          ) : (
+            <>
+              <p className="mt-1 text-xs text-slate-500">
+                {overdue.count} member{overdue.count === 1 ? "" : "s"} past due, Rs. {fmt(overdue.totalOwed)} owed in
+                total.
+              </p>
+              <ul className="mt-3 divide-y divide-slate-100">
+                {overdue.topOverdue.map((o) => (
+                  <li key={o.memberId} className="flex items-center justify-between py-2 text-sm">
+                    <Link href={`/members/${o.memberId}`} className="font-medium text-brand-700">
+                      {o.memberName}
+                    </Link>
+                    <span className="font-medium text-red-600">Rs. {fmt(o.outstanding)}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/dues" className="mt-3 inline-block text-sm text-brand-700">
+                Go to Dues →
+              </Link>
+            </>
           )}
         </Card>
       </div>

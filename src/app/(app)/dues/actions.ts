@@ -48,6 +48,53 @@ export async function outstandingBalance(organizationId: string, memberId: strin
   return postings.reduce((sum, p) => sum + Number(p.amount), 0);
 }
 
+// Reused by the dashboard, which needs the same "overdue and still owing"
+// definition as the Dues page itself — recomputed from postings each time,
+// never a stored flag (see CLAUDE.md's Dues section).
+export async function overdueDuesSummary(organizationId: string) {
+  const [subscriptions, receivablePostings] = await Promise.all([
+    db.membershipSubscription.findMany({
+      where: { organizationId, status: "ACTIVE" },
+      include: { member: true },
+    }),
+    db.posting.findMany({
+      where: {
+        organizationId,
+        account: { organizationId, code: RECEIVABLE_CODE },
+        entry: { organizationId, memberId: { not: null } },
+      },
+      select: { amount: true, entry: { select: { memberId: true } } },
+    }),
+  ]);
+
+  const outstandingByMember = new Map<string, number>();
+  for (const p of receivablePostings) {
+    const memberId = p.entry.memberId!;
+    outstandingByMember.set(memberId, (outstandingByMember.get(memberId) ?? 0) + Number(p.amount));
+  }
+
+  const now = Date.now();
+  const overdue = subscriptions
+    .map((sub) => {
+      const dueDate = new Date(sub.currentPeriodEnd);
+      dueDate.setDate(dueDate.getDate() + sub.daysUntilDue);
+      return {
+        memberId: sub.memberId,
+        memberName: sub.member.name,
+        outstanding: outstandingByMember.get(sub.memberId) ?? 0,
+        isOverdue: dueDate.getTime() < now && (outstandingByMember.get(sub.memberId) ?? 0) > 0,
+      };
+    })
+    .filter((s) => s.isOverdue)
+    .sort((a, b) => b.outstanding - a.outstanding);
+
+  return {
+    count: overdue.length,
+    totalOwed: overdue.reduce((sum, o) => sum + o.outstanding, 0),
+    topOverdue: overdue.slice(0, 5),
+  };
+}
+
 function revalidateDuesConsumers() {
   revalidatePath("/dues");
   revalidatePath("/members");

@@ -178,6 +178,11 @@ git history if you need the original, scaffold-only version:
   enrollment or renewal, so a later tier price change never rewrites a past
   subscription's amount. Same access rule as Accounts: any logged-in role
   (`requireSession()`), since in practice a Treasurer, not just an Admin, runs this.
+  `overdueDuesSummary()` (`src/app/(app)/dues/actions.ts`) — the same "overdue and
+  still owing" computation as the Dues page's own per-row badge, recomputed from
+  postings each time, never a stored flag — is also surfaced on the Dashboard as an
+  "Overdue dues" card (count, total owed, top 5 by amount), so a Treasurer sees it the
+  moment they log in instead of having to open Dues to notice.
 
 - **Attendance** (`/attendance`, `/attendance/branches`, `/attendance/[meetingId]`) —
   geofenced meeting check-in, for activity monitoring only (explicitly **not** payroll).
