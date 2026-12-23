@@ -191,6 +191,17 @@ git history if you need the original, scaffold-only version:
   account (variance ≤ 0 → green) — a flat "positive variance is always green" rule
   would have shown exceeding a fundraising target as a bad result. Same
   `requireSession()` access and "Print / Save as PDF" pattern as the rest of Accounts.
+  `/accounts/export/beancount` is the `accounting` skill's own suggested "Optional:
+  plain-text export" (`.claude/skills/accounting/SKILL.md`): every `Account`/
+  `JournalEntry`/`Posting` row rendered as beancount syntax (`open` directives, then
+  dated `*` transactions) — a portable, git-diffable copy of the books for an external
+  auditor, or to load into beancount's own `fava` web UI, without making beancount a
+  runtime dependency of this app. Our `Account.code` values already follow beancount's
+  `Assets:Liabilities:Equity:Income:Expenses` root-account convention, so the export
+  mostly just renders what's there; it normalizes defensively (capitalizes each
+  segment, strips anything beancount's account-name grammar doesn't allow) in case a
+  tenant typed a code that doesn't match, so the output always parses. Verified against
+  the real `bean-check` CLI (`pip install beancount`), not just by reading the text.
 
 - **Dues** (`/dues`) — annual membership dues as a per-member schedule
   (`MembershipSubscription`), not a hand-rolled renewal process — implements

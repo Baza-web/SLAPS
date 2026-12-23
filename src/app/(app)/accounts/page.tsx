@@ -65,6 +65,9 @@ export default async function AccountsPage({
               <a href="/accounts/export">
                 <Button variant="secondary">Export trial balance</Button>
               </a>
+              <a href="/accounts/export/beancount">
+                <Button variant="secondary">Export .beancount</Button>
+              </a>
               <Link href="/accounts/entries">
                 <Button variant="secondary">Journal entries →</Button>
               </Link>

@@ -30,7 +30,8 @@ Association of Administrative & Professional Secretaries.
   "Print / Save as PDF" button that produces a clean, nav-free document via the
   browser's own print dialog. A Budget tab sets a planned amount per Income/Expense
   account per fiscal year and reports it against actual postings, with variance colored
-  by what's favorable for that account type.
+  by what's favorable for that account type. "Export .beancount" dumps the whole ledger
+  as beancount-syntax plain text for an external auditor, git diffing, or `fava`.
 - **Dues** — annual membership dues as a schedule per member: enroll (raises the first
   invoice), renew (raises the next period's, optionally at a new price), record a payment
   (clears the receivable), and mark a member lapsed once overdue — all posting straight to
