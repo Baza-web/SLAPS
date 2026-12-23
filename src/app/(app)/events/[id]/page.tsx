@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button } from "@/components/ui";
+import { QrCard } from "@/components/qr-card";
 import { StatusSelect } from "@/components/status-select";
 import { TaskTable } from "@/components/task-table";
 import { AddTaskForm } from "@/components/add-task-form";
@@ -73,6 +74,10 @@ export default async function EventDetailPage({
       />
 
       {event.description && <p className="text-sm text-slate-600">{event.description}</p>}
+
+      <Card className="p-5">
+        <QrCard kind="EVENT" id={event.id} />
+      </Card>
 
       <Card className="p-5">
         <div className="flex items-center justify-between">

@@ -125,6 +125,7 @@ model Organization {
   budgets                 Budget[]
   expenseClaims           ExpenseClaim[]
   hostedCongresses        FederationCongress[]
+  qrScans                 QrScan[]
 }
 
 model User {
@@ -143,6 +144,7 @@ model User {
   expenseClaimsSubmitted ExpenseClaim[] @relation("ExpenseClaimSubmitter")
   expenseClaimsReviewed  ExpenseClaim[] @relation("ExpenseClaimReviewer")
   federationAnnouncements FederationAnnouncement[]
+  qrScans                 QrScan[]
 
   @@index([organizationId])
 }
@@ -605,4 +607,38 @@ model FederationCongress {
   createdAt   DateTime      @default(now())
 
   @@unique([number])
+}
+
+// What a printed/shared QR code can point at. Each points at a single-record
+// detail page, not a list/report page — "scan to pull up this one record."
+enum QrTargetKind {
+  MEMBER
+  EVENT
+  GROUP
+  MEETING
+}
+
+// One row per scan of a QR code this app generated (or a direct visit to its
+// tracking link, e.g. from a "Copy link" share) — an audit trail of who
+// looked up what, and when. organizationId is the SCANNED RESOURCE's own org
+// (looked up server-side from the target itself), never the scanner's
+// session, since a scan can happen before anyone is logged in. scannedByUserId
+// is null for an anonymous/not-yet-authenticated scan — the row is still
+// logged, just without an identified scanner. There is no email/push
+// notification channel in this app (see Staff Accounts in CLAUDE.md), so
+// "notify the community, the President, and the Secretary" is served by
+// making every scan visible on the shared Dashboard to any logged-in role,
+// not a per-recipient inbox.
+model QrScan {
+  id              String       @id @default(cuid())
+  kind            QrTargetKind
+  targetId        String
+  targetLabel     String // denormalized display name, snapshotted at scan time
+  scannedAt       DateTime     @default(now())
+  scannedByUserId String?
+  scannedBy       User?        @relation(fields: [scannedByUserId], references: [id], onDelete: SetNull)
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, scannedAt])
 }

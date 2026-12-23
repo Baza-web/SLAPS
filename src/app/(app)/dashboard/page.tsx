@@ -8,6 +8,20 @@ function fmt(n: number) {
   return n.toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+const QR_PATH: Record<string, (id: string) => string> = {
+  MEMBER: (id) => `/members/${id}`,
+  EVENT: (id) => `/events/${id}`,
+  GROUP: (id) => `/groups/${id}`,
+  MEETING: (id) => `/attendance/${id}`,
+};
+
+const QR_NOUN: Record<string, string> = {
+  MEMBER: "member profile",
+  EVENT: "event",
+  GROUP: "group",
+  MEETING: "meeting",
+};
+
 export default async function DashboardPage() {
   const session = await requireSession();
   const orgId = session.organizationId;
@@ -24,6 +38,7 @@ export default async function DashboardPage() {
     overdueTasks,
     pendingExpenses,
     announcements,
+    recentQrScans,
   ] = await Promise.all([
     db.member.count({ where: { organizationId: orgId } }),
     db.member.count({ where: { organizationId: orgId, status: "ACTIVE" } }),
@@ -53,6 +68,12 @@ export default async function DashboardPage() {
       include: { submittedBy: true },
     }),
     db.federationAnnouncement.findMany({ orderBy: { createdAt: "desc" }, take: 3 }),
+    db.qrScan.findMany({
+      where: { organizationId: orgId },
+      orderBy: { scannedAt: "desc" },
+      take: 5,
+      include: { scannedBy: true },
+    }),
   ]);
 
   const outstandingDues = accountSums.reduce((sum, s) => sum + Number(s._sum.amount ?? 0), 0);
@@ -213,6 +234,35 @@ export default async function DashboardPage() {
           <Link href="/federation" className="mt-3 inline-block text-sm text-brand-700">
             Go to ASA Federation →
           </Link>
+        </Card>
+
+        <Card className="p-5 lg:col-span-2">
+          <h2 className="text-sm font-semibold text-slate-900">Recent QR activity</h2>
+          <p className="mt-1 text-xs text-slate-500">
+            Every QR scan or shared link open is logged here — visible to anyone logged in (there&apos;s no
+            email/push notifications in this app, so this is how the President, the Secretary, and everyone
+            else sees it).
+          </p>
+          {recentQrScans.length === 0 ? (
+            <p className="mt-2 text-sm text-slate-500">No QR codes scanned or links opened yet.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-slate-100">
+              {recentQrScans.map((s) => (
+                <li key={s.id} className="flex items-center justify-between py-2 text-sm">
+                  <div>
+                    <Link href={QR_PATH[s.kind](s.targetId)} className="font-medium text-brand-700">
+                      {s.targetLabel}
+                    </Link>
+                    <span className="ml-2 text-xs text-slate-400">{QR_NOUN[s.kind]}</span>
+                  </div>
+                  <span className="text-xs text-slate-500">
+                    {s.scannedAt.toLocaleString()}
+                    {s.scannedBy ? ` · ${s.scannedBy.name}` : " · not logged in"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
       </div>
     </div>

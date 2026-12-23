@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button } from "@/components/ui";
+import { QrCard } from "@/components/qr-card";
 import { MemberForm } from "../member-form";
 import { updateMember, deleteMember, generateMemberInvite, revokeMemberLogin } from "../actions";
 import { outstandingBalance } from "@/app/(app)/dues/actions";
@@ -98,6 +99,10 @@ export default async function MemberDetailPage({
           Self-service login removed. They&apos;ll need a new invite link to log in again.
         </p>
       )}
+
+      <Card className="p-5">
+        <QrCard kind="MEMBER" id={member.id} />
+      </Card>
 
       <MemberForm
         member={member}

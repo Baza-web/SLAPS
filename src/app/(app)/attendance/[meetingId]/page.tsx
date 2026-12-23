@@ -3,6 +3,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Button, EmptyState } from "@/components/ui";
+import { QrCard } from "@/components/qr-card";
 import { CheckInForm } from "@/components/check-in-form";
 import { checkIn, deleteMeeting } from "../actions";
 
@@ -76,6 +77,10 @@ export default async function MeetingPage({
           {ERROR_MESSAGE[error] ?? "Could not check in."}
         </p>
       )}
+
+      <Card className="p-5">
+        <QrCard kind="MEETING" id={meeting.id} />
+      </Card>
 
       <Card className="p-5">
         <h2 className="text-sm font-semibold text-slate-900">Check in</h2>

@@ -447,6 +447,43 @@ filter, so "export everything" stays unambiguous. Same "Print / Save as PDF" but
 Our Team, Presidency, and the Accounts reports — printing a filtered view prints only
 the members currently shown, for circulating a subset (e.g. one tier) at an AGM.
 
+## QR Codes
+
+Four single-record detail pages — a Member profile, an Event, a Group, and an
+Attendance meeting — carry a "Scan for quick access" QR code (`src/components/qr-card.tsx`,
+an async Server Component; `src/lib/qr.ts` generates the PNG data URL and derives the
+app's own origin from the current request's `Host` header via `next/headers`, rather
+than a fixed env var, so the encoded URL is always correct wherever the app is actually
+deployed). QR codes point only at single-record pages, deliberately never at a list or
+report page — "scan to pull up this one record," not an ambiguous "which row."
+
+Every QR code encodes a link through a public, unauthenticated tracking route —
+`/qr/[kind]/[id]` (`src/app/qr/[kind]/[id]/route.ts`, outside the `(app)` route group,
+same "no staff session required" placement as `/login` and `/invite/[token]`) — that
+looks up the target, logs a `QrScan` row (kind, target id, a denormalized label
+snapshotted at scan time, and the scanner's `User` id if there's a session — `null` for
+an anonymous or not-yet-logged-in scan), then redirects to the real page. This widens
+nothing: the real page is exactly as `requireSession()`/org-scoped-protected as it
+always was, and the `organizationId` logged on the `QrScan` row is looked up from the
+**target itself**, never trusted from a caller or a session (there may be none yet) —
+the same "never trust a client-supplied org" discipline as every cross-reference check
+in the Multi-tenancy section. An unrecognized kind or a target that no longer exists
+redirects to `/dashboard` without disclosing why.
+
+There is no email or push notification channel anywhere in this app (see Staff
+Accounts above — "never emailed, since this app has no email-sending"), so "notify the
+community, the President, and the Secretary" whenever a QR code is scanned or a link is
+opened is served by a Dashboard "Recent QR activity" card, visible to **any** logged-in
+role exactly like the rest of the Dashboard — not a per-recipient inbox keyed to
+whoever happens to currently hold those roles. This was verified directly: an
+anonymous (not-logged-in) scan and an authenticated scan were both logged correctly
+(the anonymous one as `scannedByUserId: null`, shown as "not logged in"), and a
+`COMMITTEE`-role login who did neither scan still saw both entries on their own
+Dashboard, confirming the activity is org-wide visible, not scanner-only. A scan
+against a nonexistent id, and against an unrecognized `kind`, were both confirmed to
+redirect safely to `/dashboard` with no `QrScan` row created — no error page, no
+information disclosed about why.
+
 ## Known gotchas (this sandbox specifically)
 
 - `prisma migrate dev` doesn't work non-interactively here. Use

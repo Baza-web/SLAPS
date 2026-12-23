@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Button, Field, inputClass, EmptyState } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
+import { QrCard } from "@/components/qr-card";
 import { addMemberToGroup, removeMemberFromGroup, deleteGroup } from "../actions";
 
 export default async function GroupDetailPage({
@@ -44,6 +45,10 @@ export default async function GroupDetailPage({
       />
 
       <p className="hidden text-sm font-medium text-slate-700 print:block">{session.organizationName}</p>
+
+      <Card className="p-5">
+        <QrCard kind="GROUP" id={group.id} />
+      </Card>
 
       <Card className="p-5">
         <h2 className="text-sm font-semibold text-slate-900">Members ({group.members.length})</h2>
