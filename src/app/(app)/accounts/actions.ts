@@ -78,6 +78,7 @@ export async function createJournalEntry(formData: FormData) {
   const description = req(formData.get("description"));
   const voucherType = (formData.get("voucherType") as VoucherType) || "ADJUSTMENT";
   const memberId = str(formData.get("memberId"));
+  const eventId = str(formData.get("eventId"));
 
   const accountIds = formData.getAll("accountId").map(String);
   const amounts = formData.getAll("amount").map(String);
@@ -104,10 +105,14 @@ export async function createJournalEntry(formData: FormData) {
     const member = await db.member.findFirst({ where: { id: memberId, organizationId: session.organizationId } });
     if (!member) notFound();
   }
+  if (eventId) {
+    const event = await db.event.findFirst({ where: { id: eventId, organizationId: session.organizationId } });
+    if (!event) notFound();
+  }
 
   await db.$transaction(async (tx) => {
     const entry = await tx.journalEntry.create({
-      data: { date: entryDate, description, voucherType, memberId, organizationId: session.organizationId },
+      data: { date: entryDate, description, voucherType, memberId, eventId, organizationId: session.organizationId },
     });
 
     await tx.posting.createMany({

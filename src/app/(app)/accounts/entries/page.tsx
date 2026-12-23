@@ -10,7 +10,7 @@ export default async function JournalEntriesPage() {
   const entries = await db.journalEntry.findMany({
     where: { organizationId: session.organizationId },
     orderBy: { date: "desc" },
-    include: { postings: { include: { account: true } }, member: true },
+    include: { postings: { include: { account: true } }, member: true, event: true },
   });
 
   return (
@@ -38,6 +38,7 @@ export default async function JournalEntriesPage() {
                   <p className="text-xs text-slate-500">
                     {e.date.toLocaleDateString()} · <Badge>{e.voucherType.replace(/_/g, " ")}</Badge>
                     {e.member && <> · {e.member.name}</>}
+                    {e.event && <> · {e.event.name}</>}
                   </p>
                 </div>
                 <form action={deleteJournalEntry.bind(null, e.id)}>

@@ -25,7 +25,8 @@ Association of Administrative & Professional Secretaries.
   by status; the All Tasks view filters by status and assignee, and flags a task past
   its due date in red; the Dashboard has a matching "Overdue tasks" card.
 - **Events** — AGM/Members' Day/CSR events, with projects and tasks organized under
-  them; filter by status.
+  them; filter by status. A journal entry can be tied to an event (venue, catering,
+  sponsorship income), so each event's page shows a running "Event finances" total.
 - **Accounts** — full double-entry ledger: editable chart of accounts, journal entries, trial
   balance, Statement of Financial Position (Balance Sheet), and Income & Expenditure Statement;
   bank reconciliation (mark postings cleared); CSV export of the trial balance and any

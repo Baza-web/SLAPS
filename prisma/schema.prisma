@@ -349,8 +349,9 @@ model Event {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   createdAt      DateTime     @default(now())
 
-  projects Project[]
-  tasks    Task[] // tasks planned directly under the event, not under a specific project
+  projects       Project[]
+  tasks          Task[] // tasks planned directly under the event, not under a specific project
+  journalEntries JournalEntry[]
 
   @@index([organizationId])
 }
@@ -440,6 +441,8 @@ model JournalEntry {
   voucherType    VoucherType  @default(ADJUSTMENT)
   memberId       String?
   member         Member?      @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  eventId        String?
+  event          Event?       @relation(fields: [eventId], references: [id], onDelete: SetNull)
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   createdAt      DateTime     @default(now())

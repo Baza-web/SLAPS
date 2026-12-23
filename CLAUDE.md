@@ -182,7 +182,15 @@ git history if you need the original, scaffold-only version:
   list-type page in the codebase still missing one, once Tasks and Events both had it.
 - **Events** (`/events`) — AGM/Members' Day/CSR event records, with projects and
   tasks organized under them; a status filter (same plain-GET-form pattern as
-  Members/Tasks) as the list grows year over year.
+  Members/Tasks) as the list grows year over year. `JournalEntry` carries an optional
+  `eventId` (mirrors the existing `memberId` link used throughout Dues) so a manual
+  ledger entry — venue deposit, catering invoice, sponsorship income — can be tied to
+  the event it's for; the "Related event" select on `/accounts/entries/new` sets it,
+  `/accounts/entries` shows the event name alongside each entry, and the event's own
+  detail page (`/events/[id]`) has an "Event finances" card totaling spend (and, if
+  any, income) straight from the tied postings — the real answer to "how much did the
+  49th AGM actually cost," not something CLAUDE.md's own Events description could
+  previously surface at all.
 - **Accounts** (`/accounts`, `/accounts/entries`, `/accounts/balance-sheet`,
   `/accounts/income-statement`) — full double-entry ledger: editable chart of accounts
   (code/type lock once an account has postings, to protect past reports), balanced

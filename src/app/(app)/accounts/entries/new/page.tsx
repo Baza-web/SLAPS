@@ -18,9 +18,10 @@ export default async function NewJournalEntryPage({
 }) {
   const { error } = await searchParams;
   const session = await requireSession();
-  const [accounts, members] = await Promise.all([
+  const [accounts, members, events] = await Promise.all([
     db.account.findMany({ where: { organizationId: session.organizationId }, orderBy: { code: "asc" } }),
     db.member.findMany({ where: { organizationId: session.organizationId }, orderBy: { name: "asc" } }),
+    db.event.findMany({ where: { organizationId: session.organizationId }, orderBy: { eventDate: "desc" } }),
   ]);
 
   return (
@@ -46,7 +47,7 @@ export default async function NewJournalEntryPage({
           )}
 
           <form action={createJournalEntry} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Field label="Date">
                 <input type="date" name="date" required className={inputClass} />
               </Field>
@@ -65,6 +66,16 @@ export default async function NewJournalEntryPage({
                   {members.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Related event (optional)">
+                <select name="eventId" defaultValue="" className={inputClass}>
+                  <option value="">None</option>
+                  {events.map((ev) => (
+                    <option key={ev.id} value={ev.id}>
+                      {ev.name}
                     </option>
                   ))}
                 </select>
