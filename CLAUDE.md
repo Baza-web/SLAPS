@@ -120,6 +120,11 @@ password, e.g. right after an Admin hands you a temporary one.
 Phase 0 was redefined from "scaffold only" to a working MVP across all of these — see
 git history if you need the original, scaffold-only version:
 
+- **Search** (`/search`) — a search box in the sidebar (plain GET form, no client
+  state) queries Members (name/email/jobTitle), Groups, Projects, Tasks, and Events by
+  name/title, scoped by `organizationId` like everything else, grouped into sections
+  with a result count and links straight to each record. `requireSession()` — any
+  logged-in role, since finding a record is not a privileged action.
 - **Members** (`/members`) — directory CRUD.
 - **Our Team** (`/team`, `/team/manage`) — current AGM term's Executive Committee and
   Board of Advisors, President featured; term/role management.

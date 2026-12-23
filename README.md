@@ -5,6 +5,8 @@ Association of Administrative & Professional Secretaries.
 
 ## Modules
 
+- **Search** — a sidebar search box finds any member, group, project, task, or event by
+  name, grouped by type with links straight to the record.
 - **Members** — directory, membership tier, status; search by name/email/job title plus
   tier and status filters; CSV import for an existing member list, and CSV export of the
   current directory (same columns, so the two round-trip).

@@ -17,6 +17,7 @@ import {
   MapPinLineIcon,
   SlidersHorizontalIcon,
   UserGearIcon,
+  MagnifyingGlassIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { logout } from "@/app/(app)/actions";
 import type { SessionPayload } from "@/lib/auth";
@@ -63,6 +64,16 @@ export function Sidebar({ session }: { session: SessionPayload }) {
           <p className="truncate text-xs text-slate-500">{session.organizationName}</p>
         </div>
       </div>
+
+      <form action="/search" className="relative px-3 pt-3">
+        <MagnifyingGlassIcon className="pointer-events-none absolute left-6 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+        <input
+          type="text"
+          name="q"
+          placeholder="Search…"
+          className="w-full rounded-md border border-slate-300 py-1.5 pl-8 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+        />
+      </form>
 
       <nav className="flex-1 space-y-1 px-3 py-4">
         {nav.map((item) => {
