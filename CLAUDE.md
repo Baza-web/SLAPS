@@ -220,6 +220,9 @@ git history if you need the original, scaffold-only version:
   account (variance ≤ 0 → green) — a flat "positive variance is always green" rule
   would have shown exceeding a fundraising target as a bad result. Same
   `requireSession()` access and "Print / Save as PDF" pattern as the rest of Accounts.
+  `/accounts/budget/export?year=YYYY` streams the same rows (account, type, budgeted,
+  actual, variance, favorable, pctUsed) to CSV — it was the one Accounts report with
+  Print but no CSV, unlike Trial Balance and the per-account General Ledger.
   `/accounts/export/beancount` is the `accounting` skill's own suggested "Optional:
   plain-text export" (`.claude/skills/accounting/SKILL.md`): every `Account`/
   `JournalEntry`/`Posting` row rendered as beancount syntax (`open` directives, then

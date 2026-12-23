@@ -78,6 +78,9 @@ export default async function BudgetPage({
                 View
               </Button>
             </form>
+            <a href={`/accounts/budget/export?year=${fiscalYear}`} className="print:hidden">
+              <Button variant="secondary">Export CSV</Button>
+            </a>
             <PrintButton />
           </div>
         }
