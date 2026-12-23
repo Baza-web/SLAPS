@@ -13,7 +13,8 @@ Association of Administrative & Professional Secretaries.
 - **Our Team** — current Executive Committee & Board of Advisors, President featured;
   "Print / Save as PDF" for a notice-board or AGM-booklet roster.
 - **Presidency** — every President by AGM term, with automatic Immediate Past
-  President labeling; add/edit/delete restricted to Admin/Super Admin.
+  President labeling; add/edit/delete restricted to Admin/Super Admin; "Print /
+  Save as PDF" for an anniversary booklet.
 - **Groups** — organize members into working groups.
 - **Projects & Tasks** — plan work, assign it to members, track status; the All Tasks
   view filters by status and assignee.
