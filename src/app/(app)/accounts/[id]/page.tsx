@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, Field, inputClass } from "@/components/ui";
 import { AccountsNav } from "@/components/accounts-nav";
-import { updateAccount } from "../actions";
+import { updateAccount, toggleCleared } from "../actions";
 import type { AccountType } from "@prisma/client";
 
 const TYPE_LABEL: Record<AccountType, string> = {
@@ -97,8 +97,13 @@ export default async function AccountDetailPage({
       </Card>
 
       <Card className="overflow-hidden">
-        <div className="border-b border-slate-200 px-5 py-3">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
           <h2 className="text-sm font-semibold text-slate-900">General ledger</h2>
+          {postings.length > 0 && (
+            <span className="text-xs text-slate-500">
+              {postings.filter((p) => p.clearedAt).length} of {postings.length} cleared against the bank statement
+            </span>
+          )}
         </div>
         {postings.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-slate-500">No postings against this account yet.</p>
@@ -111,6 +116,7 @@ export default async function AccountDetailPage({
                 <th className="px-5 py-2 text-right">Debit</th>
                 <th className="px-5 py-2 text-right">Credit</th>
                 <th className="px-5 py-2 text-right">Balance</th>
+                <th className="px-5 py-2">Cleared</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -132,6 +138,26 @@ export default async function AccountDetailPage({
                     </td>
                     <td className="px-5 py-2 text-right tabular-nums text-slate-500">
                       {running < 0 ? `(${fmt(-running)})` : fmt(running)}
+                    </td>
+                    <td className="px-5 py-2">
+                      <form action={toggleCleared.bind(null, account.id, p.id)}>
+                        {p.clearedAt ? (
+                          <button
+                            type="submit"
+                            title="Click to undo"
+                            className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700 hover:bg-emerald-200"
+                          >
+                            ✓ {p.clearedAt.toLocaleDateString()}
+                          </button>
+                        ) : (
+                          <button
+                            type="submit"
+                            className="rounded-full border border-slate-300 px-2 py-0.5 text-xs text-slate-500 hover:bg-slate-50"
+                          >
+                            Mark cleared
+                          </button>
+                        )}
+                      </form>
                     </td>
                   </tr>
                 );

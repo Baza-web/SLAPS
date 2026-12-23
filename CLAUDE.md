@@ -128,8 +128,11 @@ git history if you need the original, scaffold-only version:
   computed "Accumulated Surplus/(Deficit)" line (Income − Expenditure to date) since
   there's no period-end closing entry step; that's what makes Assets = Liabilities +
   Equity hold. See `.claude/skills/accounting/SKILL.md` for the model and
-  `.claude/skills/erp-patterns/SKILL.md` for ERPNext-derived refinements
-  (`clearedAt` on `Posting` for bank reconciliation, not yet surfaced in the UI).
+  `.claude/skills/erp-patterns/SKILL.md` §2 for ERPNext-derived refinements.
+  Each account's general ledger (`/accounts/[id]`) has a per-posting "Mark
+  cleared"/undo toggle (`Posting.clearedAt`) for bank reconciliation — a plain
+  date the Treasurer sets by hand against a bank statement, never inferred,
+  with a running "N of M cleared" count at the top of the ledger.
 
 - **Dues** (`/dues`) — annual membership dues as a per-member schedule
   (`MembershipSubscription`), not a hand-rolled renewal process — implements

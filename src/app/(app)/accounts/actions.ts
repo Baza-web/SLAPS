@@ -132,3 +132,22 @@ export async function deleteJournalEntry(id: string) {
   revalidatePath("/accounts/entries");
   redirect("/accounts/entries");
 }
+
+// Bank reconciliation, per .claude/skills/erp-patterns/SKILL.md §2:
+// clearedAt is the date a posting actually cleared the bank, separate from
+// the date it was recorded — a cheque entered today might clear next week.
+// Toggled by hand against a bank statement, never inferred automatically.
+export async function toggleCleared(accountId: string, postingId: string) {
+  const session = await requireSession();
+  const posting = await db.posting.findFirst({
+    where: { id: postingId, accountId, organizationId: session.organizationId },
+  });
+  if (!posting) notFound();
+
+  await db.posting.update({
+    where: { id: postingId },
+    data: { clearedAt: posting.clearedAt ? null : new Date() },
+  });
+
+  revalidatePath(`/accounts/${accountId}`);
+}
