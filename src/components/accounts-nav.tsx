@@ -8,6 +8,7 @@ const TABS = [
   { href: "/accounts/entries", label: "Journal Entries" },
   { href: "/accounts/balance-sheet", label: "Balance Sheet" },
   { href: "/accounts/income-statement", label: "Income & Expenditure" },
+  { href: "/accounts/budget", label: "Budget" },
 ];
 
 export function AccountsNav() {

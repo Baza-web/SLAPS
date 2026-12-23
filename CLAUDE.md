@@ -181,6 +181,16 @@ git history if you need the original, scaffold-only version:
   every row's Delete button) so the browser's own print dialog — "Save as PDF"
   included — produces a clean, nav-free document for an AGM presentation,
   with no new dependency: no PDF-rendering library was added.
+  `/accounts/budget` (ERPNext's Budget doctype, `.claude/skills/erp-patterns/SKILL.md`)
+  is a Treasurer's planned amount per Income/Expense account per fiscal year — a
+  separate `Budget` row, never touching the ledger — against a live "Budget vs
+  Actual" report (actual summed straight from postings for that calendar year, same
+  `groupBy` pattern as the Income Statement). Variance is colored by what's actually
+  favorable for that account type: under budget is good for an Expense account
+  (variance ≥ 0 → green), but exceeding the budgeted amount is good for an Income
+  account (variance ≤ 0 → green) — a flat "positive variance is always green" rule
+  would have shown exceeding a fundraising target as a bad result. Same
+  `requireSession()` access and "Print / Save as PDF" pattern as the rest of Accounts.
 
 - **Dues** (`/dues`) — annual membership dues as a per-member schedule
   (`MembershipSubscription`), not a hand-rolled renewal process — implements

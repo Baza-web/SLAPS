@@ -120,6 +120,7 @@ model Organization {
   membershipSubscriptions MembershipSubscription[]
   memberLogins            MemberLogin[]
   memberInvites           MemberInvite[]
+  budgets                 Budget[]
 }
 
 model User {
@@ -400,8 +401,28 @@ model Account {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   postings Posting[]
+  budgets  Budget[]
 
   @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+// A Treasurer's planned amount for one Income or Expense account over one fiscal
+// year — set ahead of time, compared against actual postings in the Budget vs
+// Actual report (/accounts/budget). Never touches the ledger itself: a budget line
+// is a target, not a transaction, so it carries no postings of its own.
+model Budget {
+  id             String       @id @default(cuid())
+  accountId      String
+  account        Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  fiscalYear     Int
+  amount         Decimal      @db.Decimal(10, 2)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, accountId, fiscalYear])
   @@index([organizationId])
 }
 
