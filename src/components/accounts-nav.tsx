@@ -15,15 +15,15 @@ export function AccountsNav() {
   const pathname = usePathname();
 
   return (
-    <div className="flex flex-wrap gap-1 border-b border-slate-200 pb-3 print:hidden">
+    <div className="flex gap-6 overflow-x-auto border-b border-slate-200 print:hidden">
       {TABS.map((tab) => {
         const active = pathname === tab.href;
         return (
           <Link
             key={tab.href}
             href={tab.href}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-              active ? "bg-brand-50 text-brand-700" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+            className={`-mb-px flex min-h-[44px] items-center whitespace-nowrap border-b-2 text-sm font-medium transition-colors ${
+              active ? "border-brand-500 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-900"
             }`}
           >
             {tab.label}

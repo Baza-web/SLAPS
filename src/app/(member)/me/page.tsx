@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -12,10 +13,6 @@ const STATUS_TONE: Record<string, string> = {
 
 function fmt(n: number) {
   return n.toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function fmtDate(d: Date) {
-  return d.toLocaleDateString("en-LK", { year: "numeric", month: "short", day: "numeric" });
 }
 
 export default async function MeDashboardPage() {
@@ -39,13 +36,13 @@ export default async function MeDashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Hello, {member.name.split(" ")[0]}</h1>
+        <h1>Hello, {member.name.split(" ")[0]}</h1>
         <p className="mt-1 text-sm text-slate-500">Your membership at a glance.</p>
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-900">Your profile</h2>
+          <h2>Your profile</h2>
           <Link href="/me/edit" className="text-sm font-medium text-brand-600 hover:underline">
             Edit
           </Link>
@@ -75,12 +72,12 @@ export default async function MeDashboardPage() {
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Dues</h2>
+        <h2>Dues</h2>
         {!sub ? (
           <p className="mt-2 text-sm text-slate-500">You&apos;re not enrolled in annual dues yet.</p>
         ) : (
           <div className="mt-3 space-y-2 text-sm">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[sub.status] ?? STATUS_TONE.CANCELLED}`}
               >

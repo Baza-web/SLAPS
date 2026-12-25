@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
@@ -79,8 +80,8 @@ export default async function IncomeStatementPage({
 
       <Card className="overflow-hidden print:border-0 print:shadow-none">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-          <h2 className="text-sm font-semibold text-slate-900">
-            {fromDate.toLocaleDateString()} – {toDate.toLocaleDateString()}
+          <h2>
+            {fmtDate(fromDate)} – {fmtDate(toDate)}
           </h2>
           <Badge tone={surplus >= 0 ? "green" : "red"}>
             {surplus >= 0 ? "Surplus" : "Deficit"}

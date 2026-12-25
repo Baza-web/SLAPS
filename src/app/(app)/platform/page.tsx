@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, Field, inputClass, EmptyState } from "@/components/ui";
@@ -36,7 +37,7 @@ export default async function PlatformPage({
       )}
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Onboard a new association</h2>
+        <h2>Onboard a new association</h2>
         <p className="mt-1 text-xs text-slate-500">
           Creates a new, fully isolated organization and its first Admin login — the same ASA
           sister-association setup the seed script does, from the UI instead of the command line.
@@ -71,7 +72,7 @@ export default async function PlatformPage({
       ) : (
         <Card className="overflow-hidden">
           <div className="border-b border-slate-200 px-5 py-3">
-            <h2 className="text-sm font-semibold text-slate-900">Organizations</h2>
+            <h2>Organizations</h2>
           </div>
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
@@ -94,7 +95,7 @@ export default async function PlatformPage({
                   </td>
                   <td className="px-5 py-2 text-slate-600">{org._count.users}</td>
                   <td className="px-5 py-2 text-slate-600">{org._count.members}</td>
-                  <td className="px-5 py-2 text-slate-500">{org.createdAt.toLocaleDateString()}</td>
+                  <td className="px-5 py-2 text-slate-500">{fmtDate(org.createdAt)}</td>
                 </tr>
               ))}
             </tbody>

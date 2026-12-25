@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
@@ -50,7 +51,7 @@ export default async function FederationPage({
       )}
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">About ASA</h2>
+        <h2>About ASA</h2>
         <p className="mt-2 text-sm text-slate-600">
           Each national secretaries&apos; association runs its own members, dues, ledger, and committee,
           fully independently of the others — nothing below shares members, financial records, or any other
@@ -61,7 +62,7 @@ export default async function FederationPage({
 
       <Card className="overflow-hidden">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-          <h2 className="text-sm font-semibold text-slate-900">Member associations ({organizations.length})</h2>
+          <h2>Member associations ({organizations.length})</h2>
         </div>
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
@@ -98,7 +99,7 @@ export default async function FederationPage({
 
       {isAdmin && (
         <Card className="p-5 print:hidden">
-          <h2 className="text-sm font-semibold text-slate-900">Your association&apos;s federation profile</h2>
+          <h2>Your association&apos;s federation profile</h2>
           <p className="mt-1 text-xs text-slate-500">
             Shown to every other member association above — not your member directory, ledger, or any other
             internal data.
@@ -132,7 +133,7 @@ export default async function FederationPage({
 
       <Card className="overflow-hidden">
         <div className="border-b border-slate-200 px-5 py-3">
-          <h2 className="text-sm font-semibold text-slate-900">Congress history</h2>
+          <h2>Congress history</h2>
           <p className="text-xs text-slate-500">ASA&apos;s biennial Congress, hosted on rotation.</p>
         </div>
         {congresses.length === 0 ? (
@@ -204,7 +205,7 @@ export default async function FederationPage({
 
       <Card className="overflow-hidden">
         <div className="border-b border-slate-200 px-5 py-3">
-          <h2 className="text-sm font-semibold text-slate-900">Announcements</h2>
+          <h2>Announcements</h2>
         </div>
         {announcements.length === 0 ? (
           <EmptyState title="No announcements yet" />
@@ -217,7 +218,7 @@ export default async function FederationPage({
                     <p className="font-medium text-slate-900">{a.title}</p>
                     <p className="mt-1 whitespace-pre-wrap text-slate-600">{a.body}</p>
                     <p className="mt-1 text-xs text-slate-400">
-                      {a.postedBy.name} · {a.createdAt.toLocaleDateString()}
+                      {a.postedBy.name} · {fmtDate(a.createdAt)}
                     </p>
                   </div>
                   {isSuperAdmin && (

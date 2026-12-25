@@ -32,7 +32,7 @@ export default async function ProjectDetailPage({
         title={project.name}
         description={project.description ?? undefined}
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <StatusSelect
               value={project.status}
               options={[
@@ -61,7 +61,7 @@ export default async function ProjectDetailPage({
       </Card>
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Tasks</h2>
+        <h2>Tasks</h2>
         <div className="mt-3">
           <TaskTable tasks={project.tasks} members={members} />
         </div>

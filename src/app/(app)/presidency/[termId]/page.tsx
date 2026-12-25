@@ -49,7 +49,7 @@ export default async function EditPresidentPage({
       )}
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Edit</h2>
+        <h2>Edit</h2>
         <form action={updatePresident.bind(null, term.id)} className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Member">
             <select name="memberId" defaultValue={president?.id ?? ""} required className={inputClass}>
@@ -93,7 +93,7 @@ export default async function EditPresidentPage({
       </Card>
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Remove this presidency record</h2>
+        <h2>Remove this presidency record</h2>
         <p className="mt-1 text-xs text-slate-500">
           Removes the President role from this AGM term. The term itself (and any other roles on
           it) stays.

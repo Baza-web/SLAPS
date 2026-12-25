@@ -17,7 +17,7 @@ export default async function EditOwnProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Edit your details</h1>
+        <h1>Edit your details</h1>
         <p className="mt-1 text-sm text-slate-500">
           Your name, email, tier and membership status are managed by your Secretary or Treasurer.
         </p>

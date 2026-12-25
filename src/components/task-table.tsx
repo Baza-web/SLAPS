@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import { StatusSelect } from "@/components/status-select";
 import { AssigneeSelect } from "@/components/assignee-select";
 import { Badge, Button } from "@/components/ui";
@@ -42,7 +43,7 @@ export function TaskTable({
                     t.status !== "DONE" && t.dueDate < new Date() ? "font-medium text-red-600" : "text-slate-400"
                   }`}
                 >
-                  {t.status !== "DONE" && t.dueDate < new Date() ? "Overdue — " : ""}Due {t.dueDate.toLocaleDateString()}
+                  {t.status !== "DONE" && t.dueDate < new Date() ? "Overdue — " : ""}Due {fmtDate(t.dueDate)}
                 </p>
               )}
             </td>

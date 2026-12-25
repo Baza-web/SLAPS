@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
@@ -41,7 +42,7 @@ export default async function EventsPage({
       />
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">New event</h2>
+        <h2>New event</h2>
         <form action={createEvent} className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Event name">
             <input name="name" required className={inputClass} />
@@ -97,7 +98,7 @@ export default async function EventsPage({
                   <Badge tone={STATUS_TONE[e.status]}>{e.status}</Badge>
                 </div>
                 <p className="mt-1 text-sm text-slate-500">
-                  {e.eventDate.toLocaleDateString()} {e.venue ? `· ${e.venue}` : ""}
+                  {fmtDate(e.eventDate)} {e.venue ? `· ${e.venue}` : ""}
                 </p>
                 <p className="mt-3 text-xs text-slate-400">
                   {e._count.projects} project(s) · {e._count.tasks} task(s)

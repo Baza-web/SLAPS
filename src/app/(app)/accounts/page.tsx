@@ -60,8 +60,8 @@ export default async function AccountsPage({
         title="Chart of Accounts"
         description="The accounts behind every ledger entry, and the trial balance they roll up to."
         action={
-          <div className="flex gap-2">
-            <div className="flex gap-2 print:hidden">
+          <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 print:hidden">
               <a href="/accounts/export">
                 <Button variant="secondary">Export trial balance</Button>
               </a>
@@ -92,7 +92,7 @@ export default async function AccountsPage({
       )}
 
       <Card className="p-5 print:hidden">
-        <h2 className="text-sm font-semibold text-slate-900">Add account</h2>
+        <h2>Add account</h2>
         <form action={createAccount} className="mt-3 flex flex-wrap items-end gap-3">
           <Field label="Code">
             <input name="code" placeholder="Assets:Bank:Checking" required className={inputClass} />
@@ -121,7 +121,7 @@ export default async function AccountsPage({
       ) : (
         <Card className="overflow-hidden print:border-0 print:shadow-none">
           <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-            <h2 className="text-sm font-semibold text-slate-900">Trial balance</h2>
+            <h2>Trial balance</h2>
             <Badge tone={balanced ? "green" : "red"}>
               {balanced ? "Balanced" : "Out of balance"}
             </Badge>

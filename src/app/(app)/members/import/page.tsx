@@ -59,7 +59,7 @@ export default async function ImportMembersPage({
 
       {hasResult && (
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-slate-900">Import result</h2>
+          <h2>Import result</h2>
           <div className="mt-3 flex flex-wrap gap-3">
             <Badge tone="green">{created} added</Badge>
             {Number(skipped) > 0 && <Badge tone="red">{skipped} skipped</Badge>}
@@ -97,7 +97,7 @@ export default async function ImportMembersPage({
       )}
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Expected columns</h2>
+        <h2>Expected columns</h2>
         <p className="mt-1 text-xs text-slate-500">
           The first row must be a header. Only <code className="rounded bg-slate-100 px-1">name</code> is required —
           every other column is optional.
@@ -142,14 +142,14 @@ export default async function ImportMembersPage({
       </Card>
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Upload</h2>
+        <h2>Upload</h2>
         <form action={importMembers} encType="multipart/form-data" className="mt-3 flex flex-wrap items-center gap-3">
           <input
             type="file"
             name="file"
             accept=".csv,text/csv"
             required
-            className="block text-sm text-slate-700 file:mr-3 file:rounded-md file:border file:border-slate-300 file:bg-white file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-50"
+            className="block w-full max-w-sm text-sm text-slate-700 file:mr-3 file:rounded-md file:border file:border-slate-300 file:bg-white file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-50"
           />
           <Button type="submit">Import</Button>
         </form>

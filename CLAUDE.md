@@ -522,3 +522,11 @@ skipped because it is an admin-only edit form, so most people scanning it would 
 - Server actions invoked directly from a client component (not via a `<form>`, e.g.
   `StatusSelect`/`AssigneeSelect`) need `startTransition` — see
   `src/components/status-select.tsx` for the pattern.
+
+## Look (set 25 Dec 2026: matching the group's ERP)
+
+SLAPS wears the look of GemLog OS (`Baza-web/BazaWeb`): warm paper, a dark menu, gold, Montserrat for text and
+Cormorant Garamond for titles (`h1`, `h2` in `src/app/globals.css`). `slate` in `tailwind.config.ts` is a warm grey
+on purpose. The side menu and the phone menu share one list, `navFor()` in `src/components/nav.ts`. Dates go through
+`src/lib/dates.ts`, so they never read as American ones. After a change of look, save the preview in BazaWeb again
+(`scripts/previews/README.md` there).

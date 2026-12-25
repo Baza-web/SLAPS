@@ -33,7 +33,7 @@ export default async function GroupDetailPage({
         title={group.name}
         description={group.description ?? undefined}
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <form action={deleteGroup.bind(null, group.id)} className="print:hidden">
               <Button type="submit" variant="ghost">
                 Delete group
@@ -51,7 +51,7 @@ export default async function GroupDetailPage({
       </Card>
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Members ({group.members.length})</h2>
+        <h2>Members ({group.members.length})</h2>
         {group.members.length === 0 ? (
           <EmptyState title="No members in this group yet" />
         ) : (

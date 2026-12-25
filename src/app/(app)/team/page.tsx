@@ -65,7 +65,7 @@ export default async function TeamPage() {
         title="Our Team"
         description={current ? `AGM ${current.agmNumber} Executive Committee & Board of Advisors` : undefined}
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Link href="/team/history" className="print:hidden">
               <Button variant="secondary">History</Button>
             </Link>

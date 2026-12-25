@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -113,7 +114,7 @@ export default async function MemberDetailPage({
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-slate-900">Committee history</h2>
+          <h2>Committee history</h2>
           {member.committeeRoles.length === 0 ? (
             <p className="mt-2 text-sm text-slate-500">No committee roles recorded.</p>
           ) : (
@@ -129,7 +130,7 @@ export default async function MemberDetailPage({
         </Card>
 
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-slate-900">Groups</h2>
+          <h2>Groups</h2>
           {member.groups.length === 0 ? (
             <p className="mt-2 text-sm text-slate-500">Not a member of any group.</p>
           ) : (
@@ -145,9 +146,9 @@ export default async function MemberDetailPage({
 
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">Dues</h2>
+            <h2>Dues</h2>
             {sub && (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={DUES_STATUS_TONE[sub.status]}>{sub.status}</Badge>
                 {isOverdue && <Badge tone="amber">Overdue</Badge>}
               </div>
@@ -164,7 +165,7 @@ export default async function MemberDetailPage({
             <div className="mt-2 space-y-1 text-sm">
               <p className="text-slate-700">{member.tier?.name}</p>
               <p className="text-xs text-slate-500">
-                {sub.currentPeriodStart.toLocaleDateString()} – {sub.currentPeriodEnd.toLocaleDateString()}
+                {fmtDate(sub.currentPeriodStart)} – {fmtDate(sub.currentPeriodEnd)}
               </p>
               <p className={outstanding > 0 ? "font-medium text-red-600" : "text-slate-500"}>
                 {outstanding > 0 ? `Rs. ${fmtMoney(outstanding)} outstanding` : "No balance owed"}
@@ -178,7 +179,7 @@ export default async function MemberDetailPage({
 
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">Attendance</h2>
+            <h2>Attendance</h2>
             <Badge>{member._count.attendanceCheckIns} meeting(s)</Badge>
           </div>
           {member.attendanceCheckIns.length === 0 ? (
@@ -189,7 +190,7 @@ export default async function MemberDetailPage({
                 <li key={c.id} className="text-sm">
                   <p className="text-slate-700">{c.meeting.title}</p>
                   <p className="text-xs text-slate-500">
-                    {c.checkedInAt.toLocaleDateString()} · {Math.round(c.distanceMeters)}m from venue
+                    {fmtDate(c.checkedInAt)} · {Math.round(c.distanceMeters)}m from venue
                   </p>
                 </li>
               ))}
@@ -202,7 +203,7 @@ export default async function MemberDetailPage({
       </div>
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Recently assigned tasks</h2>
+        <h2>Recently assigned tasks</h2>
         {member.assignedTasks.length === 0 ? (
           <p className="mt-2 text-sm text-slate-500">No tasks assigned.</p>
         ) : (
@@ -218,7 +219,7 @@ export default async function MemberDetailPage({
       </Card>
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Self-service login</h2>
+        <h2>Self-service login</h2>
         <p className="mt-1 text-xs text-slate-500">
           Lets this member log in on their own to view their contact details and dues status — never the staff app.
         </p>

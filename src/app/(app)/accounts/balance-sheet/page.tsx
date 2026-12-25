@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
@@ -67,8 +68,8 @@ export default async function BalanceSheetPage({
         title="Statement of Financial Position"
         description="What SLAAPS owns and owes, as of a date — the Balance Sheet."
         action={
-          <div className="flex items-end gap-2">
-            <form className="flex items-end gap-2 print:hidden">
+          <div className="flex flex-wrap items-end gap-2">
+            <form className="flex flex-wrap items-end gap-2 print:hidden">
               <Field label="As of">
                 <input
                   type="date"
@@ -90,8 +91,8 @@ export default async function BalanceSheetPage({
 
       <Card className="overflow-hidden print:border-0 print:shadow-none">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-          <h2 className="text-sm font-semibold text-slate-900">
-            As of {asOfDate.toLocaleDateString()}
+          <h2>
+            As of {fmtDate(asOfDate)}
           </h2>
           <Badge tone={balanced ? "green" : "red"}>{balanced ? "Balanced" : "Out of balance"}</Badge>
         </div>

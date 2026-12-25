@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, Field, inputClass } from "@/components/ui";
@@ -24,10 +25,6 @@ const ERROR_MESSAGE: Record<string, string> = {
   cant_remove_self: "You can't remove your own account from this page.",
   last_admin: "This organization needs at least one Admin — promote someone else first.",
 };
-
-function fmtDate(d: Date) {
-  return d.toLocaleDateString("en-LK", { year: "numeric", month: "short", day: "numeric" });
-}
 
 export default async function UsersPage({
   searchParams,
@@ -72,7 +69,7 @@ export default async function UsersPage({
       )}
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Add a staff account</h2>
+        <h2>Add a staff account</h2>
         <form action={createStaffAccount} className="mt-3 flex flex-wrap items-end gap-3">
           <Field label="Name">
             <input name="name" required className={inputClass} />
@@ -116,7 +113,7 @@ export default async function UsersPage({
                   {u.role === "SUPER_ADMIN" && !isSuperAdmin ? (
                     <Badge tone={ROLE_TONE[u.role]}>{ROLE_LABEL[u.role]}</Badge>
                   ) : (
-                    <form action={changeStaffRole.bind(null, u.id)} className="flex items-center gap-2">
+                    <form action={changeStaffRole.bind(null, u.id)} className="flex flex-wrap items-center gap-2">
                       <select
                         name="role"
                         defaultValue={u.role}

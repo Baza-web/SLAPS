@@ -39,7 +39,7 @@ export default async function ManageTeamPage({
       )}
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">New AGM term</h2>
+        <h2>New AGM term</h2>
         <form action={createTerm} className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="AGM number">
             <input name="agmNumber" type="number" required className={inputClass} />
@@ -59,7 +59,7 @@ export default async function ManageTeamPage({
       {terms.map((term) => (
         <Card key={term.id} className="p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2>
               AGM {term.agmNumber}{" "}
               {!term.endDate ? (
                 <Badge tone="green">Current</Badge>

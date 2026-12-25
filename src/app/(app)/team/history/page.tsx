@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
@@ -42,12 +43,12 @@ export default async function TeamHistoryPage() {
         <div className="space-y-6">
           {terms.map((term) => (
             <Card key={term.id} className="p-5 print:border-0 print:shadow-none">
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-semibold text-slate-900">AGM {term.agmNumber}</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2>AGM {term.agmNumber}</h2>
                 {!term.endDate ? <Badge tone="green">Current</Badge> : <Badge>Closed</Badge>}
                 <span className="text-xs text-slate-400">
-                  {term.startDate.toLocaleDateString()}
-                  {term.endDate ? ` – ${term.endDate.toLocaleDateString()}` : " – present"}
+                  {fmtDate(term.startDate)}
+                  {term.endDate ? ` – ${fmtDate(term.endDate)}` : " – present"}
                 </span>
               </div>
               {term.notes && <p className="mt-1 text-xs text-slate-500">{term.notes}</p>}

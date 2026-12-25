@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -56,7 +57,7 @@ export default async function AccountDetailPage({
         title={account.name}
         description={account.code}
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <a href={`/accounts/${account.id}/export`}>
               <Button variant="secondary">Export ledger</Button>
             </a>
@@ -74,7 +75,7 @@ export default async function AccountDetailPage({
       )}
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Edit account</h2>
+        <h2>Edit account</h2>
         {locked && (
           <p className="mt-1 text-xs text-amber-700">
             This account has {postings.length} posting{postings.length === 1 ? "" : "s"} against it, so its
@@ -103,7 +104,7 @@ export default async function AccountDetailPage({
 
       <Card className="overflow-hidden">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-          <h2 className="text-sm font-semibold text-slate-900">General ledger</h2>
+          <h2>General ledger</h2>
           {postings.length > 0 && (
             <span className="text-xs text-slate-500">
               {postings.filter((p) => p.clearedAt).length} of {postings.length} cleared against the bank statement
@@ -130,7 +131,7 @@ export default async function AccountDetailPage({
                 running += amt;
                 return (
                   <tr key={p.id}>
-                    <td className="px-5 py-2 text-slate-500">{p.entry.date.toLocaleDateString()}</td>
+                    <td className="px-5 py-2 text-slate-500">{fmtDate(p.entry.date)}</td>
                     <td className="px-5 py-2 text-slate-800">
                       {p.entry.description}
                       {p.entry.member && <span className="text-slate-400"> · {p.entry.member.name}</span>}
@@ -152,7 +153,7 @@ export default async function AccountDetailPage({
                             title="Click to undo"
                             className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700 hover:bg-emerald-200"
                           >
-                            ✓ {p.clearedAt.toLocaleDateString()}
+                            ✓ {fmtDate(p.clearedAt)}
                           </button>
                         ) : (
                           <button

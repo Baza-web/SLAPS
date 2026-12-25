@@ -80,7 +80,7 @@ export default async function PresidencyPage({
 
       {canManage && (
         <Card className="p-5 print:hidden">
-          <h2 className="text-sm font-semibold text-slate-900">Record a new president</h2>
+          <h2>Record a new president</h2>
           <p className="mt-1 text-xs text-slate-500">
             Starting a new term automatically closes whoever currently holds the role — they become
             the Immediate Past President.
@@ -125,7 +125,7 @@ export default async function PresidencyPage({
             <Card key={p.id} className="flex items-center gap-4 p-5">
               <Avatar name={p.member.name} photoUrl={p.member.photoUrl} />
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Link href={`/members/${p.member.id}`} className="font-semibold text-slate-900 hover:text-brand-700">
                     {p.member.name}
                   </Link>

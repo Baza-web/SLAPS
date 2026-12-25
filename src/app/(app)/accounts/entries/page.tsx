@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
@@ -36,7 +37,7 @@ export default async function JournalEntriesPage() {
                 <div>
                   <p className="font-medium text-slate-900">{e.description}</p>
                   <p className="text-xs text-slate-500">
-                    {e.date.toLocaleDateString()} · <Badge>{e.voucherType.replace(/_/g, " ")}</Badge>
+                    {fmtDate(e.date)} · <Badge>{e.voucherType.replace(/_/g, " ")}</Badge>
                     {e.member && <> · {e.member.name}</>}
                     {e.event && <> · {e.event.name}</>}
                   </p>

@@ -47,7 +47,7 @@ export default async function ProjectsPage({
       />
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">New project</h2>
+        <h2>New project</h2>
         <form action={createProject} className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Project name">
             <input name="name" required className={inputClass} />

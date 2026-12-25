@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
@@ -57,7 +58,7 @@ export default async function SearchPage({
     { label: "Groups", items: groups.map((g) => ({ id: g.id, title: g.name, subtitle: g.description ?? undefined, href: `/groups/${g.id}` })) },
     { label: "Projects", items: projects.map((p) => ({ id: p.id, title: p.name, subtitle: p.status, href: `/projects/${p.id}` })) },
     { label: "Tasks", items: tasks.map((t) => ({ id: t.id, title: t.title, subtitle: t.status, href: `/tasks` })) },
-    { label: "Events", items: events.map((e) => ({ id: e.id, title: e.name, subtitle: e.eventDate.toLocaleDateString(), href: `/events/${e.id}` })) },
+    { label: "Events", items: events.map((e) => ({ id: e.id, title: e.name, subtitle: fmtDate(e.eventDate), href: `/events/${e.id}` })) },
   ];
 
   return (
@@ -92,7 +93,7 @@ export default async function SearchPage({
             .map((s) => (
               <Card key={s.label} className="overflow-hidden">
                 <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-                  <h2 className="text-sm font-semibold text-slate-900">{s.label}</h2>
+                  <h2>{s.label}</h2>
                   <Badge>{s.items.length}</Badge>
                 </div>
                 <ul className="divide-y divide-slate-100">

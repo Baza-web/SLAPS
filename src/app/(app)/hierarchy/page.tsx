@@ -55,7 +55,7 @@ export default async function HierarchyPage({
       )}
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Committee roles</h2>
+        <h2>Committee roles</h2>
         <p className="mt-1 text-xs text-slate-500">
           Used on Our Team and the Presidency tab. Exactly one role should be marked
           &ldquo;President&rdquo; — marking a new one unmarks the old. &ldquo;Board&rdquo; roles show
@@ -122,7 +122,7 @@ export default async function HierarchyPage({
       </Card>
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Membership tiers</h2>
+        <h2>Membership tiers</h2>
         <p className="mt-1 text-xs text-slate-500">
           Used on the Members directory — e.g. Associate, Affiliate, Honorary, or your own like
           &ldquo;New Member&rdquo; or &ldquo;Lifetime Member&rdquo;. The dues/yr amount prefills the
@@ -143,7 +143,7 @@ export default async function HierarchyPage({
                 </Button>
               </form>
 
-              <form action={updateTier.bind(null, tier.id)} className="flex flex-1 items-center gap-3">
+              <form action={updateTier.bind(null, tier.id)} className="flex flex-1 flex-wrap items-center gap-3">
                 <input name="name" defaultValue={tier.name} required className={inputClass} style={{ width: 200 }} />
                 <div className="flex items-center gap-1 text-sm text-slate-500">
                   <span>Rs.</span>

@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
@@ -18,10 +19,6 @@ const ERROR_MESSAGE: Record<string, string> = {
 
 function fmt(n: number) {
   return n.toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function fmtDate(d: Date) {
-  return d.toLocaleDateString("en-LK", { year: "numeric", month: "short", day: "numeric" });
 }
 
 export default async function DuesPage({
@@ -95,7 +92,7 @@ export default async function DuesPage({
 
       {unenrolledOwing.length > 0 && (
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-slate-900">Owing, but not enrolled in dues</h2>
+          <h2>Owing, but not enrolled in dues</h2>
           <p className="mt-1 text-xs text-slate-500">
             Money owed on the ledger (e.g. a manually entered journal entry) with no dues subscription behind
             it — enroll them below to start tracking this as a proper schedule, or leave it as a one-off entry.
@@ -115,7 +112,7 @@ export default async function DuesPage({
 
       {unenrolled.length > 0 && (
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-slate-900">Enroll a member in dues</h2>
+          <h2>Enroll a member in dues</h2>
           <p className="mt-1 text-xs text-slate-500">
             Creates the subscription and immediately raises its first dues invoice, dated today.
           </p>
@@ -137,7 +134,7 @@ export default async function DuesPage({
 
       {payable.length > 0 && (
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-slate-900">Record a dues payment</h2>
+          <h2>Record a dues payment</h2>
           <p className="mt-1 text-xs text-slate-500">
             Clears the member&apos;s receivable balance and deposits the amount into the account chosen.
           </p>
@@ -184,7 +181,7 @@ export default async function DuesPage({
         />
       ) : (
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-slate-900">Subscriptions</h2>
+          <h2>Subscriptions</h2>
           <ul className="mt-4 space-y-3">
             {enrolled.map((m) => {
               const sub = m.membershipSubscription!;
@@ -202,7 +199,7 @@ export default async function DuesPage({
                       </Link>
                       <span className="ml-2 text-xs text-slate-500">{m.tier.name}</span>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Badge tone={STATUS_TONE[sub.status]}>{sub.status}</Badge>
                       {isOverdue && <Badge tone="amber">Overdue</Badge>}
                     </div>
@@ -219,7 +216,7 @@ export default async function DuesPage({
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <form action={renewSubscription.bind(null, sub.id)} className="flex items-center gap-2">
+                    <form action={renewSubscription.bind(null, sub.id)} className="flex flex-wrap items-center gap-2">
                       <input
                         name="annualAmount"
                         type="number"

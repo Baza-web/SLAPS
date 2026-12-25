@@ -12,7 +12,7 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">{title}</h1>
+        <h1>{title}</h1>
         {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
       </div>
       {action}
@@ -22,7 +22,7 @@ export function PageHeader({
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
+    <div className={`rounded-2xl border border-slate-200 bg-white shadow-card ${className}`}>
       {children}
     </div>
   );
@@ -31,7 +31,7 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 export function EmptyState({ title, description }: { title: string; description?: string }) {
   return (
     <Card className="flex flex-col items-center justify-center px-6 py-16 text-center">
-      <p className="text-sm font-medium text-slate-700">{title}</p>
+      <p className="font-display text-xl font-semibold text-slate-900">{title}</p>
       {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
     </Card>
   );
@@ -55,7 +55,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${BADGE_TONES[tone]}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${BADGE_TONES[tone]}`}
     >
       {children}
     </span>
@@ -77,9 +77,9 @@ export function Button({
   onClick?: () => void;
   disabled?: boolean;
 }) {
-  const base = "inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors disabled:opacity-60";
+  const base = "inline-flex items-center min-h-[40px] justify-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-colors active:scale-[.985] disabled:opacity-60 max-md:min-h-[44px]";
   const variants = {
-    primary: "bg-brand-600 text-white hover:bg-brand-700",
+    primary: "bg-brand-600 text-white shadow-gold hover:bg-brand-700",
     secondary: "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
     ghost: "text-slate-500 hover:bg-slate-100 hover:text-slate-800",
   };
@@ -106,4 +106,4 @@ export function Field({
 }
 
 export const inputClass =
-  "w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500";

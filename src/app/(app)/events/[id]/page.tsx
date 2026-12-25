@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -51,9 +52,9 @@ export default async function EventDetailPage({
     <div className="space-y-6">
       <PageHeader
         title={event.name}
-        description={`${event.eventDate.toLocaleDateString()}${event.venue ? ` · ${event.venue}` : ""}`}
+        description={`${fmtDate(event.eventDate)}${event.venue ? ` · ${event.venue}` : ""}`}
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <StatusSelect
               value={event.status}
               options={[
@@ -81,7 +82,7 @@ export default async function EventDetailPage({
 
       <Card className="p-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-900">Event finances</h2>
+          <h2>Event finances</h2>
           <Link href={`/accounts/entries/new`} className="text-sm text-brand-700">
             + New journal entry
           </Link>
@@ -111,7 +112,7 @@ export default async function EventDetailPage({
               {journalEntries.map((e) => (
                 <li key={e.id} className="flex items-center justify-between py-2">
                   <span className="text-slate-700">{e.description}</span>
-                  <span className="text-xs text-slate-400">{e.date.toLocaleDateString()}</span>
+                  <span className="text-xs text-slate-400">{fmtDate(e.date)}</span>
                 </li>
               ))}
             </ul>
@@ -120,7 +121,7 @@ export default async function EventDetailPage({
       </Card>
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Projects under this event</h2>
+        <h2>Projects under this event</h2>
         {event.projects.length === 0 ? (
           <p className="mt-2 text-sm text-slate-500">
             No projects linked yet — create one from{" "}
@@ -144,7 +145,7 @@ export default async function EventDetailPage({
       </Card>
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Tasks planned directly for this event</h2>
+        <h2>Tasks planned directly for this event</h2>
         <div className="mt-3">
           <TaskTable tasks={event.tasks} members={members} />
         </div>

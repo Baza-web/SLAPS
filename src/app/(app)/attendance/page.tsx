@@ -1,3 +1,4 @@
+import { fmtDateTime } from "@/lib/dates";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
@@ -50,7 +51,7 @@ export default async function AttendancePage({
 
       {canManage && (
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-slate-900">Schedule a meeting</h2>
+          <h2>Schedule a meeting</h2>
           {branches.length === 0 ? (
             <p className="mt-2 text-sm text-slate-600">
               Add a branch first on the{" "}
@@ -96,11 +97,11 @@ export default async function AttendancePage({
         <div className="space-y-3">
           {meetings.map((m) => (
             <Link key={m.id} href={`/attendance/${m.id}`} className="block">
-              <Card className="flex items-center justify-between p-5 hover:border-brand-300">
+              <Card className="flex flex-wrap items-center justify-between gap-3 p-5 hover:border-brand-300">
                 <div>
                   <p className="font-medium text-slate-900">{m.title}</p>
                   <p className="text-sm text-slate-500">
-                    {m.branch.name} · {m.startsAt.toLocaleString()}
+                    {m.branch.name} · {fmtDateTime(m.startsAt)}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">

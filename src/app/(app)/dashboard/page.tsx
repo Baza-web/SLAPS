@@ -1,3 +1,4 @@
+import { fmtDate, fmtDateTime } from "@/lib/dates";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
@@ -86,22 +87,22 @@ export default async function DashboardPage() {
     { label: "Active members", value: activeCount, href: "/members" },
     { label: "Groups", value: groupCount, href: "/groups" },
     { label: "Open tasks", value: openTaskCount, href: "/tasks" },
-    { label: "Outstanding dues (Rs.)", value: outstandingDues.toFixed(2), href: "/accounts" },
+    { label: "Outstanding dues (Rs.)", value: fmt(outstandingDues), href: "/accounts" },
   ];
 
   return (
     <div>
-      <h1 className="text-lg font-semibold text-slate-900">Dashboard</h1>
+      <h1>Dashboard</h1>
       <p className="mt-1 text-sm text-slate-500">
         An overview of {session.organizationName}&apos;s members, work, and books.
       </p>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
         {stats.map((stat) => (
-          <Link key={stat.label} href={stat.href}>
-            <Card className="p-5 transition-shadow hover:shadow-md">
+          <Link key={stat.label} href={stat.href} className="last:col-span-2 xl:last:col-span-1">
+            <Card className="brand-line relative h-full overflow-hidden p-4 pt-5 transition hover:-translate-y-0.5 hover:shadow-lift sm:p-5">
               <p className="text-sm text-slate-500">{stat.label}</p>
-              <p className="mt-1 text-2xl font-semibold text-brand-700">{stat.value}</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900">{stat.value}</p>
             </Card>
           </Link>
         ))}
@@ -109,18 +110,18 @@ export default async function DashboardPage() {
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-slate-900">Upcoming events</h2>
+          <h2>Upcoming events</h2>
           {upcomingEvents.length === 0 ? (
             <p className="mt-2 text-sm text-slate-500">Nothing scheduled.</p>
           ) : (
             <ul className="mt-3 divide-y divide-slate-100">
               {upcomingEvents.map((e) => (
-                <li key={e.id} className="flex items-center justify-between py-2 text-sm">
+                <li key={e.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                   <Link href={`/events/${e.id}`} className="font-medium text-brand-700">
                     {e.name}
                   </Link>
-                  <span className="flex items-center gap-2 text-slate-500">
-                    {e.eventDate.toLocaleDateString()}
+                  <span className="flex shrink-0 flex-wrap items-center justify-end gap-x-2 text-slate-500 max-sm:max-w-[7.5rem]">
+                    {fmtDate(e.eventDate)}
                     <Badge>{e.status}</Badge>
                   </span>
                 </li>
@@ -131,7 +132,7 @@ export default async function DashboardPage() {
 
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">Overdue dues</h2>
+            <h2>Overdue dues</h2>
             {overdue.count > 0 && <Badge tone="amber">{overdue.count}</Badge>}
           </div>
           {overdue.count === 0 ? (
@@ -144,7 +145,7 @@ export default async function DashboardPage() {
               </p>
               <ul className="mt-3 divide-y divide-slate-100">
                 {overdue.topOverdue.map((o) => (
-                  <li key={o.memberId} className="flex items-center justify-between py-2 text-sm">
+                  <li key={o.memberId} className="flex items-center justify-between gap-3 py-2 text-sm">
                     <Link href={`/members/${o.memberId}`} className="font-medium text-brand-700">
                       {o.memberName}
                     </Link>
@@ -161,7 +162,7 @@ export default async function DashboardPage() {
 
         <Card className="p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">Overdue tasks</h2>
+            <h2>Overdue tasks</h2>
             {overdueTaskCount > 0 && <Badge tone="amber">{overdueTaskCount}</Badge>}
           </div>
           {overdueTaskCount === 0 ? (
@@ -170,12 +171,12 @@ export default async function DashboardPage() {
             <>
               <ul className="mt-3 divide-y divide-slate-100">
                 {overdueTasks.map((t) => (
-                  <li key={t.id} className="flex items-center justify-between py-2 text-sm">
+                  <li key={t.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                     <div>
                       <p className="font-medium text-slate-800">{t.title}</p>
                       <p className="text-xs text-slate-500">{t.assignee ? t.assignee.name : "Unassigned"}</p>
                     </div>
-                    <span className="font-medium text-red-600">Due {t.dueDate!.toLocaleDateString()}</span>
+                    <span className="font-medium text-red-600">Due {fmtDate(t.dueDate!)}</span>
                   </li>
                 ))}
               </ul>
@@ -188,7 +189,7 @@ export default async function DashboardPage() {
 
         <Card className="p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">Pending expense claims</h2>
+            <h2>Pending expense claims</h2>
             {pendingExpenses.length > 0 && <Badge tone="amber">{pendingExpenses.length}</Badge>}
           </div>
           {pendingExpenses.length === 0 ? (
@@ -201,7 +202,7 @@ export default async function DashboardPage() {
               </p>
               <ul className="mt-3 divide-y divide-slate-100">
                 {pendingExpenses.slice(0, 5).map((c) => (
-                  <li key={c.id} className="flex items-center justify-between py-2 text-sm">
+                  <li key={c.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                     <div>
                       <p className="font-medium text-slate-800">{c.description}</p>
                       <p className="text-xs text-slate-500">
@@ -220,7 +221,7 @@ export default async function DashboardPage() {
         </Card>
 
         <Card className="p-5 lg:col-span-2">
-          <h2 className="text-sm font-semibold text-slate-900">ASA Federation</h2>
+          <h2>ASA Federation</h2>
           {announcements.length === 0 ? (
             <p className="mt-2 text-sm text-slate-500">No announcements from ASA right now.</p>
           ) : (
@@ -228,7 +229,7 @@ export default async function DashboardPage() {
               {announcements.map((a) => (
                 <li key={a.id} className="py-2 text-sm">
                   <p className="font-medium text-slate-800">{a.title}</p>
-                  <p className="text-xs text-slate-500">{a.createdAt.toLocaleDateString()}</p>
+                  <p className="text-xs text-slate-500">{fmtDate(a.createdAt)}</p>
                 </li>
               ))}
             </ul>
@@ -239,7 +240,7 @@ export default async function DashboardPage() {
         </Card>
 
         <Card className="p-5 lg:col-span-2">
-          <h2 className="text-sm font-semibold text-slate-900">Recent QR activity</h2>
+          <h2>Recent QR activity</h2>
           <p className="mt-1 text-xs text-slate-500">
             Every QR scan or shared link open is logged here — visible to anyone logged in (there&apos;s no
             email/push notifications in this app, so this is how the President, the Secretary, and everyone
@@ -250,7 +251,7 @@ export default async function DashboardPage() {
           ) : (
             <ul className="mt-3 divide-y divide-slate-100">
               {recentQrScans.map((s) => (
-                <li key={s.id} className="flex items-center justify-between py-2 text-sm">
+                <li key={s.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                   <div>
                     <Link href={QR_PATH[s.kind](s.targetId)} className="font-medium text-brand-700">
                       {s.targetLabel}
@@ -260,7 +261,7 @@ export default async function DashboardPage() {
                     </span>
                   </div>
                   <span className="text-xs text-slate-500">
-                    {s.scannedAt.toLocaleString()}
+                    {fmtDateTime(s.scannedAt)}
                     {s.scannedBy ? ` · ${s.scannedBy.name}` : " · not logged in"}
                   </span>
                 </li>

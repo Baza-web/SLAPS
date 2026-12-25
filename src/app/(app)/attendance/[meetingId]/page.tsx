@@ -1,3 +1,4 @@
+import { fmtDateTime } from "@/lib/dates";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -44,9 +45,9 @@ export default async function MeetingPage({
     <div className="space-y-6">
       <PageHeader
         title={meeting.title}
-        description={`${meeting.branch.name} · ${meeting.startsAt.toLocaleString()}`}
+        description={`${meeting.branch.name} · ${fmtDateTime(meeting.startsAt)}`}
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {meeting.checkIns.length > 0 && (
               <a href={`/attendance/${meeting.id}/export`}>
                 <Button variant="secondary">Export CSV</Button>
@@ -83,7 +84,7 @@ export default async function MeetingPage({
       </Card>
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Check in</h2>
+        <h2>Check in</h2>
         <p className="mt-1 text-xs text-slate-500">
           Needs your device's location to confirm you're within {meeting.branch.radiusMeters} m of{" "}
           {meeting.branch.name}.
@@ -102,7 +103,7 @@ export default async function MeetingPage({
       ) : (
         <Card className="overflow-hidden">
           <div className="border-b border-slate-200 px-5 py-3">
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2>
               Checked in ({meeting.checkIns.length})
             </h2>
           </div>
@@ -118,7 +119,7 @@ export default async function MeetingPage({
               {meeting.checkIns.map((c) => (
                 <tr key={c.id}>
                   <td className="px-5 py-2 text-slate-800">{c.member.name}</td>
-                  <td className="px-5 py-2 text-slate-500">{c.checkedInAt.toLocaleString()}</td>
+                  <td className="px-5 py-2 text-slate-500">{fmtDateTime(c.checkedInAt)}</td>
                   <td className="px-5 py-2 text-right tabular-nums text-slate-500">
                     {Math.round(c.distanceMeters)} m
                   </td>
@@ -131,7 +132,7 @@ export default async function MeetingPage({
 
       {canManage && (
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-slate-900">Delete this meeting</h2>
+          <h2>Delete this meeting</h2>
           <p className="mt-1 text-xs text-slate-500">Also removes every check-in recorded against it.</p>
           <form action={deleteMeeting.bind(null, meeting.id)} className="mt-3">
             <Button type="submit" variant="ghost">

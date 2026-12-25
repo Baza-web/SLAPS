@@ -41,7 +41,7 @@ export default async function BranchesPage({
       )}
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Add branch</h2>
+        <h2>Add branch</h2>
         <p className="mt-1 text-xs text-slate-500">
           Get the venue's coordinates from a maps app (long-press the pin → copy coordinates), or
           open this page on your phone while standing there and use your device's current

@@ -96,7 +96,7 @@ export default async function BudgetPage({
 
       <Card className="overflow-hidden print:border-0 print:shadow-none">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-          <h2 className="text-sm font-semibold text-slate-900">Fiscal year {fiscalYear}</h2>
+          <h2>Fiscal year {fiscalYear}</h2>
         </div>
 
         {accounts.length === 0 ? (
@@ -143,7 +143,7 @@ export default async function BudgetPage({
                     )}
                   </td>
                   <td className="px-4 py-2 print:hidden">
-                    <form action={setBudget} className="flex items-center gap-2">
+                    <form action={setBudget} className="flex flex-wrap items-center gap-2">
                       <input type="hidden" name="accountId" value={r.account.id} />
                       <input type="hidden" name="fiscalYear" value={fiscalYear} />
                       <input

@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { PageHeader, Card, Badge, Button, Field, inputClass, EmptyState } from "@/components/ui";
@@ -52,7 +53,7 @@ export default async function ExpensesPage({
       )}
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Submit an expense claim</h2>
+        <h2>Submit an expense claim</h2>
         {expenseAccounts.length === 0 ? (
           <p className="mt-2 text-sm text-slate-600">
             No Expense accounts exist yet — add one on the Chart of Accounts tab first.
@@ -92,14 +93,14 @@ export default async function ExpensesPage({
             const isMine = c.submittedById === session.userId;
             return (
               <Card key={c.id} className="p-5">
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <p className="font-medium text-slate-900">{c.description}</p>
                       <Badge tone={STATUS_TONE[c.status]}>{c.status}</Badge>
                     </div>
                     <p className="mt-0.5 text-sm text-slate-500">
-                      {c.account.name} · Rs. {fmt(Number(c.amount))} · {c.expenseDate.toLocaleDateString()}
+                      {c.account.name} · Rs. {fmt(Number(c.amount))} · {fmtDate(c.expenseDate)}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-400">
                       Submitted by {c.submittedBy.name}
@@ -108,7 +109,7 @@ export default async function ExpensesPage({
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 flex-col items-end gap-2">
+                  <div className="flex flex-col items-start gap-2 sm:items-end">
                     {c.status === "PENDING" && isMine && (
                       <form action={withdrawClaim.bind(null, c.id)}>
                         <Button type="submit" variant="ghost">
@@ -118,13 +119,13 @@ export default async function ExpensesPage({
                     )}
 
                     {c.status === "PENDING" && canReview && !isMine && (
-                      <div className="flex flex-col items-end gap-2">
+                      <div className="flex flex-col items-start gap-2 sm:items-end">
                         <form action={approveClaim.bind(null, c.id)}>
                           <Button type="submit" variant="secondary">
                             Approve
                           </Button>
                         </form>
-                        <form action={rejectClaim.bind(null, c.id)} className="flex items-center gap-2">
+                        <form action={rejectClaim.bind(null, c.id)} className="flex flex-wrap items-center gap-2">
                           <input
                             name="reviewNote"
                             placeholder="Reason (optional)"
@@ -138,7 +139,7 @@ export default async function ExpensesPage({
                     )}
 
                     {c.status === "APPROVED" && canReview && assetAccounts.length > 0 && (
-                      <form action={markClaimPaid.bind(null, c.id)} className="flex items-center gap-2">
+                      <form action={markClaimPaid.bind(null, c.id)} className="flex flex-wrap items-center gap-2">
                         <select name="paidFromAccountId" required className={`${inputClass} w-40`}>
                           {assetAccounts.map((a) => (
                             <option key={a.id} value={a.id}>

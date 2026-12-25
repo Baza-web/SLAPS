@@ -30,7 +30,7 @@ export default async function AccountPage({
       )}
 
       <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-900">Change password</h2>
+        <h2>Change password</h2>
         <form action={changeMyPassword} className="mt-3 space-y-3">
           <Field label="Current password">
             <input type="password" name="currentPassword" required className={inputClass} />

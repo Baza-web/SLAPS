@@ -1,3 +1,44 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  h1 {
+    @apply font-display text-3xl font-semibold leading-tight tracking-tight text-slate-900 [font-variant-numeric:lining-nums] [text-wrap:balance];
+  }
+  h2 {
+    @apply font-display text-xl font-semibold leading-snug text-slate-900 [font-variant-numeric:lining-nums];
+  }
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-brand-500;
+  }
+  thead {
+    @apply bg-slate-50;
+  }
+}
+
+/* A table keeps its columns on a phone and slides sideways inside its own box. */
+@media screen and (max-width: 767px) {
+  main table:not(.fits) {
+    display: block;
+    overflow-x: auto;
+  }
+  /* An iPhone zooms the page when a box's letters are smaller than 16px. */
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+    min-height: 44px;
+  }
+}
+
+.brand-line::before {
+  content: "";
+  @apply absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-400 via-brand-600 to-brand-400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

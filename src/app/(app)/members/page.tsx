@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/dates";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
@@ -52,7 +53,7 @@ export default async function MembersPage({
             : `${members.length} member${members.length === 1 ? "" : "s"} in the directory`
         }
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <a href="/members/export" className="print:hidden">
               <Button variant="secondary">Export CSV</Button>
             </a>
@@ -123,14 +124,14 @@ export default async function MembersPage({
         />
       ) : (
         <Card className="overflow-hidden print:border-0 print:shadow-none">
-          <table className="w-full text-left text-sm">
+          <table className="fits w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
                 <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Job title</th>
-                <th className="px-4 py-3">Tier</th>
+                <th className="hidden px-4 py-3 md:table-cell">Job title</th>
+                <th className="hidden px-4 py-3 md:table-cell">Tier</th>
                 <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Joined</th>
+                <th className="hidden px-4 py-3 md:table-cell">Joined</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -140,17 +141,18 @@ export default async function MembersPage({
                     <Link href={`/members/${m.id}`} className="font-medium text-brand-700">
                       {m.name}
                     </Link>
-                    {m.email && <p className="text-xs text-slate-500">{m.email}</p>}
+                    {m.email && <p className="break-all text-xs text-slate-500">{m.email}</p>}
+                    <p className="text-xs text-slate-500 md:hidden">{[m.jobTitle, m.tier.name].filter(Boolean).join(" · ")}</p>
                   </td>
-                  <td className="px-4 py-3 text-slate-600">{m.jobTitle ?? "—"}</td>
-                  <td className="px-4 py-3">
+                  <td className="hidden px-4 py-3 text-slate-600 md:table-cell">{m.jobTitle ?? "—"}</td>
+                  <td className="hidden px-4 py-3 md:table-cell">
                     <Badge tone="brand">{m.tier.name}</Badge>
                   </td>
                   <td className="px-4 py-3">
                     <Badge tone={STATUS_TONE[m.status]}>{m.status}</Badge>
                   </td>
-                  <td className="px-4 py-3 text-slate-500">
-                    {m.joinedAt.toLocaleDateString()}
+                  <td className="hidden px-4 py-3 text-slate-500 md:table-cell">
+                    {fmtDate(m.joinedAt)}
                   </td>
                 </tr>
               ))}
