@@ -4,14 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MagnifyingGlassIcon, SignOutIcon } from "@phosphor-icons/react/dist/ssr";
 import { logout } from "@/app/(app)/actions";
+import { SlapsLogo } from "@/components/logo";
 import { navFor } from "@/components/nav";
 import type { SessionPayload } from "@/lib/auth";
 
 export function Mark({ organization }: { organization: string }) {
   return (
     <div className="min-w-0">
-      <p className="font-display text-2xl font-bold leading-tight tracking-wider text-white">
-        SL<span className="text-brand-300">APS</span>
+      <p className="text-white">
+        <SlapsLogo size={38} />
       </p>
       <p className="truncate text-xs text-ink-faint">{organization}</p>
     </div>

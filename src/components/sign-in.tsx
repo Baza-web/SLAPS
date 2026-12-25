@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SlapsLogo } from "@/components/logo";
 
 const box = "mt-1.5 w-full rounded-lg border border-slate-400 bg-white px-3 py-2.5 text-base focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30";
 
@@ -8,9 +9,7 @@ export function SignIn({ action, error, title, lead, other }: { action: (data: F
     <main className="grid min-h-dvh md:grid-cols-[1.1fr_1fr]">
       <div className="relative isolate overflow-hidden bg-ink px-6 pb-9 pt-7 text-white md:p-14">
         <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(80%_70%_at_100%_100%,rgba(201,128,31,.42),transparent_70%)]" />
-        <p className="font-display text-3xl font-bold tracking-wider">
-          SL<span className="text-brand-300">APS</span>
-        </p>
+        <SlapsLogo size={56} />
         <p className="mt-6 max-w-md font-display text-4xl font-semibold leading-[1.04] [text-wrap:balance] md:mt-[20vh] md:text-6xl">Every member, meeting and rupee in one place</p>
         <p className="mt-5 hidden max-w-sm leading-relaxed text-slate-200 md:block">SLAAPS membership &amp; committee system</p>
       </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SlapsLogo } from "@/components/logo";
 import { requireMemberSession } from "@/lib/member-auth";
 import { memberLogout } from "./actions";
 
@@ -10,8 +11,8 @@ export default async function MemberLayout({ children }: { children: React.React
       <header className="border-b-2 border-brand-600 bg-ink px-4 py-3 sm:px-6">
         <div className="mx-auto flex max-w-2xl items-center justify-between">
           <div>
-            <Link href="/me" className="font-display text-2xl font-bold tracking-wider text-white">
-              SLAPS
+            <Link href="/me" className="inline-flex align-middle text-white">
+              <SlapsLogo size={36} />
             </Link>
             <span className="ml-2 text-sm text-ink-faint">Member portal</span>
           </div>
